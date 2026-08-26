@@ -14,7 +14,7 @@ import { useAppContext } from "./context/AppContext";
 
 export default function App() {
 
-    const { user, loading } = useAppContext();
+    const { user } = useAppContext();
     const location = useLocation();
 
     const hideNavbar = ["/login", "/register"].includes(location.pathname);

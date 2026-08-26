@@ -6,13 +6,11 @@ import { SearchIcon, GlobeIcon, FileSearchIcon, BrainIcon, CheckCircleIcon, Aler
 import { useAppContext } from "../context/AppContext";
 
 const STEPS = [
-    { icon: <GlobeIcon size={22} />, label: "Connecting to browser", desc: "Creating cloud browser session..." },
-    { icon: <FileSearchIcon size={22} />, label: "Scanning website", desc: "Extracting meta tags, links, images..." },
-    { icon: <BrainIcon size={22} />, label: "AI Analysis", desc: "Gemini is analyzing your SEO data..." },
-    { icon: <CheckCircleIcon size={22} />, label: "Report Ready", desc: "Your SEO report is complete!" },
+    { icon: <GlobeIcon size={22} />, label: "Conectando al navegador", desc: "Iniciando sesión de navegador en la nube..." },
+    { icon: <FileSearchIcon size={22} />, label: "Escaneando sitio web", desc: "Extrayendo etiquetas meta, enlaces e imágenes..." },
+    { icon: <BrainIcon size={22} />, label: "Análisis con IA", desc: "Gemini está analizando tus datos SEO..." },
+    { icon: <CheckCircleIcon size={22} />, label: "Reporte Listo", desc: "¡Tu reporte SEO está completo!" },
 ];
-
-
 
 export default function Analyze() {
     const { api } = useAppContext();
@@ -42,7 +40,7 @@ export default function Analyze() {
                 url: targetUrl.startsWith('http') ? targetUrl : `https://${targetUrl}`
             });
             if (!res.data.success) {
-                throw new Error(res.data.message || "Analysis failed");
+                throw new Error(res.data.message || "Error al iniciar el análisis");
             }
 
             const analysisId = res.data.analysisId;
@@ -57,7 +55,7 @@ export default function Analyze() {
                 attempts++;
                 if (attempts > maxAttempts) {
                     if (pollRef.current) clearInterval(pollRef.current);
-                    setError("Analysis timeout");
+                    setError("Tiempo de espera agotado");
                     setAnalyzing(false);
                     return;
                 }
@@ -78,16 +76,16 @@ export default function Analyze() {
                     }
                     if (data.status === 'failed') {
                         if (pollRef.current) clearInterval(pollRef.current);
-                        setError(data.error || "Analysis failed");
+                        setError(data.error || "El análisis falló");
                         setAnalyzing(false);
                         return;
                     } else {
                         // Still processing advance visual steps
-                        if (attempts > 5) setCurrentStep(2)
+                        if (attempts > 5) setCurrentStep(2);
                     }
                 } catch (error) {
                     if (pollRef.current) clearInterval(pollRef.current);
-                    setError("Failed to check analysis status");
+                    setError("Error al verificar el estado del análisis");
                     setAnalyzing(false);
                     return;
                 }
@@ -95,7 +93,7 @@ export default function Analyze() {
 
         } catch (err: any) {
             console.error("Analysis initiation error:", err);
-            setError(err?.response?.data?.message || err.message || "Failed to start analysis");
+            setError(err?.response?.data?.message || err.message || "Error al iniciar el análisis");
             setAnalyzing(false);
         }
     };
@@ -125,9 +123,9 @@ export default function Analyze() {
                     <div>
                         <div className="text-center mb-10 mt-24">
                             <h1 className="text-3xl sm:text-4xl font-medium text-foreground mb-3">
-                                Analyze <span className="gradient-text">Any Website</span>
+                                Analiza <span className="gradient-text">Cualquier Sitio Web</span>
                             </h1>
-                            <p className="text-muted-foreground">Enter a URL to get a comprehensive AI-powered SEO audit report.</p>
+                            <p className="text-muted-foreground">Ingresa una URL para obtener una auditoría SEO completa impulsada por IA.</p>
                         </div>
 
                         {error && (
@@ -145,20 +143,20 @@ export default function Analyze() {
                                         type="text"
                                         value={url}
                                         onChange={(e) => setUrl(e.target.value)}
-                                        placeholder="Enter website URL (e.g., example.com)"
+                                        placeholder="Ingresa la URL del sitio web (ej. miempresa.com)"
                                         className="w-full bg-transparent text-foreground placeholder-muted-foreground outline-none text-base py-3"
                                         id="analyze-url-input"
                                         autoFocus
                                     />
                                 </div>
                                 <button type="submit" className="bg-primary px-6 py-3 rounded-full flex items-center gap-2 text-primary-foreground text-sm hover:opacity-90 transition-opacity shrink-0" id="analyze-submit-btn" style={{ color: "var(--primary-foreground)" }}>
-                                    Analyze <ArrowRightIcon className="text-background size-4 shrink-0" />
+                                    Analizar <ArrowRightIcon className="text-background size-4 shrink-0" />
                                 </button>
                             </div>
                         </form>
 
                         <div className="mt-6 text-center text-sm text-muted-foreground">
-                            Examples:{" "}
+                            Ejemplos:{" "}
                             {["github.com", "stripe.com", "vercel.com"].map((ex, i) => (
                                 <span key={ex}>
                                     <button
@@ -178,7 +176,7 @@ export default function Analyze() {
                     <div>
                         {/* Analyzing State */}
                         <div className="text-center mb-12">
-                            <h2 className="text-2xl font-medium text-foreground">Analyzing Your Website</h2>
+                            <h2 className="text-2xl font-medium text-foreground">Analizando tu Sitio Web</h2>
                             <div className="flex justify-center items-center gap-2 mt-2">
                                 <Loader2 size={16} className="text-primary/60 mt-0.5 animate-spin" />
                                 <p className="text-muted-foreground sm:text-lg">{url}</p>
@@ -210,7 +208,7 @@ export default function Analyze() {
                             })}
                         </div>
 
-                        <p className="text-center text-xs text-muted-foreground mt-8">This may take 15-30 seconds depending on the website.</p>
+                        <p className="text-center text-xs text-muted-foreground mt-8">Esto puede tomar entre 15 y 30 segundos según el sitio web.</p>
                     </div>
                 )}
             </div>

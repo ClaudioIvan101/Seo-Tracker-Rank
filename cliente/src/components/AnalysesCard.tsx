@@ -10,11 +10,19 @@ export default function AnalysesCard({ analysis }: { analysis: any }) {
         return "score-poor";
     };
 
+    const getHostname = (urlStr: string) => {
+        try {
+            return new URL(urlStr.startsWith("http") ? urlStr : `https://${urlStr}`).hostname;
+        } catch {
+            return urlStr;
+        }
+    };
+
     return (
         <Link key={analysis._id} to={`/report/${analysis._id}`} className="glass rounded-2xl p-5 hover:bg-muted/50 transition-all group block">
             <div className="flex items-start justify-between mb-4">
                 <div className="flex-1 min-w-0 mr-3">
-                    <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">{new URL(analysis.url).hostname}</p>
+                    <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">{getHostname(analysis.url)}</p>
                     <p className="text-xs text-muted-foreground truncate mt-0.5">{analysis.url}</p>
                 </div>
                 {analysis.status === "completed" ? (
@@ -33,10 +41,10 @@ export default function AnalysesCard({ analysis }: { analysis: any }) {
             {analysis.status === "completed" && (
                 <div className="grid grid-cols-4 gap-2">
                     {[
-                        { label: "SEO", value: analysis.categories.seo },
-                        { label: "Perf", value: analysis.categories.performance },
-                        { label: "A11y", value: analysis.categories.accessibility },
-                        { label: "BP", value: analysis.categories.bestPractices },
+                        { label: "SEO", value: analysis.categories?.seo || 0 },
+                        { label: "Rend", value: analysis.categories?.performance || 0 },
+                        { label: "Acces", value: analysis.categories?.accessibility || 0 },
+                        { label: "BP", value: analysis.categories?.bestPractices || 0 },
                     ].map((c) => (
                         <div key={c.label} className="text-center">
                             <p className={`text-sm font-medium ${getScoreClass(c.value)}`}>{c.value}</p>

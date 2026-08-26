@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SearchIcon, ArrowRightIcon, BarChart3Icon, GlobeIcon, TrendingUpIcon } from "lucide-react";
 import AnalysesCard from "../components/AnalysesCard";
-import { dummyAnalysisData } from "../assets/assets";
 import { useAppContext } from "../context/AppContext";
 
 interface AnalysisSummary {
@@ -66,9 +65,9 @@ export default function Dashboard() {
                 {/* Header */}
                 <div className="mb-8">
                     <h1 className="text-2xl sm:text-3xl font-medium text-foreground mb-1">
-                        Welcome back, <span className="gradient-text">{user?.name}</span>
+                        Bienvenido de nuevo, <span className="gradient-text">{user?.name}</span>
                     </h1>
-                    <p className="text-muted-foreground text-sm">Analyze websites and boost your SEO performance.</p>
+                    <p className="text-muted-foreground text-sm">Analiza sitios web y optimiza tu posicionamiento SEO.</p>
                 </div>
 
                 {/* Quick Analyze */}
@@ -76,10 +75,10 @@ export default function Dashboard() {
                     <div className="border border-primary/20 rounded-full p-2 flex items-center gap-2 max-w-2xl">
                         <div className="flex items-center gap-3 flex-1 px-3">
                             <SearchIcon size={20} className="text-muted-foreground shrink-0" />
-                            <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Enter a URL to analyze..." className="w-full bg-transparent text-foreground placeholder-muted-foreground outline-none text-sm py-3" id="dashboard-url-input" />
+                            <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Ingresa una URL para analizar..." className="w-full bg-transparent text-foreground placeholder-muted-foreground outline-none text-sm py-3" id="dashboard-url-input" />
                         </div>
                         <button type="submit" className="bg-primary px-5 py-3 rounded-full text-primary-foreground text-sm hover:opacity-90 transition-opacity shrink-0 flex items-center gap-2" style={{ color: "var(--primary-foreground)" }} id="dashboard-analyze-btn">
-                            Analyze
+                            Analizar
                             <ArrowRightIcon size={16} />
                         </button>
                     </div>
@@ -93,7 +92,7 @@ export default function Dashboard() {
                         </div>
                         <div>
                             <p className="text-2xl font-bold text-foreground">{analyses.length}</p>
-                            <p className="text-xs text-muted-foreground">Total Scans</p>
+                            <p className="text-xs text-muted-foreground">Análisis Totales</p>
                         </div>
                     </div>
                     <div className="glass rounded-2xl p-5 flex items-center gap-4">
@@ -102,7 +101,7 @@ export default function Dashboard() {
                         </div>
                         <div>
                             <p className={`text-2xl font-bold ${getScoreClass(avgScore)}`}>{avgScore}</p>
-                            <p className="text-xs text-muted-foreground">Avg Score</p>
+                            <p className="text-xs text-muted-foreground">Puntuación Promedio</p>
                         </div>
                     </div>
                     <div className="glass rounded-2xl p-5 flex items-center gap-4">
@@ -111,7 +110,7 @@ export default function Dashboard() {
                         </div>
                         <div>
                             <p className="text-2xl font-bold text-foreground">{user?.plan === "free" ? `${5 - (user?.analysisCount || 0)}` : "∞"}</p>
-                            <p className="text-xs text-muted-foreground">Scans Left Today</p>
+                            <p className="text-xs text-muted-foreground">Análisis Disponibles Hoy</p>
                         </div>
                     </div>
                 </div>
@@ -119,10 +118,10 @@ export default function Dashboard() {
                 {/* Recent Analyses */}
                 <div style={{ animationDelay: "300ms" }}>
                     <div className="flex items-center justify-between mb-5">
-                        <h2 className="text-lg font-semibold text-foreground">Recent Analyses</h2>
+                        <h2 className="text-lg font-semibold text-foreground">Análisis Recientes</h2>
                         {analyses.length > 0 && (
                             <Link to="/history" className="text-sm text-primary hover:underline flex items-center gap-1">
-                                View All <ArrowRightIcon size={14} />
+                                Ver Todos <ArrowRightIcon size={14} />
                             </Link>
                         )}
                     </div>
@@ -134,8 +133,8 @@ export default function Dashboard() {
                     ) : analyses.length === 0 ? (
                         <div className="glass rounded-2xl p-12 text-center">
                             <SearchIcon size={48} className="mx-auto text-muted-foreground mb-4 opacity-50" />
-                            <h3 className="text-lg font-semibold text-foreground mb-2">No analyses yet</h3>
-                            <p className="text-sm text-muted-foreground mb-6">Enter a URL above to run your first SEO analysis.</p>
+                            <h3 className="text-lg font-semibold text-foreground mb-2">Aún no hay análisis</h3>
+                            <p className="text-sm text-muted-foreground mb-6">Ingresa una URL arriba para realizar tu primera auditoría SEO.</p>
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

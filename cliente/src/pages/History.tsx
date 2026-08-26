@@ -48,14 +48,14 @@ export default function History() {
     };
 
     const handleDelete = async (id: string) => {
-        if (!confirm("Delete this analysis?")) return;
+        if (!confirm("¿Deseas eliminar este análisis?")) return;
         setDeleting(id);
         try {
             await api.delete(`/api/analysis/${id}`);
             setAnalyses((prev) => prev.filter((a) => a._id !== id));
         } catch (error: any) {
             console.error("Error deleting analysis:", error);
-            setError(error?.response?.data?.message || error.message || "Failed to delete analysis");
+            setError(error?.response?.data?.message || error.message || "Error al eliminar el análisis");
         } finally {
             setDeleting(null);
         }
@@ -101,20 +101,27 @@ export default function History() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                     <div>
                         <h1 className="text-2xl sm:text-3xl font-medium text-foreground">
-                            Analysis <span className="gradient-text">History</span>
+                            Historial de <span className="gradient-text">Análisis</span>
                         </h1>
-                        <p className="text-muted-foreground text-sm mt-1">View and manage all your past SEO analyses.</p>
+                        <p className="text-muted-foreground text-sm mt-1">Consulta y gestiona todas tus auditorías SEO anteriores.</p>
                     </div>
                     <Link to="/analyze" className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity self-start" style={{ color: "var(--primary-foreground)" }}>
-                        New Analysis
+                        Nuevo Análisis
                     </Link>
                 </div>
+
+                {error && (
+                    <div className="mb-6 px-4 py-3 rounded-xl severity-critical text-sm flex items-center gap-2">
+                        <AlertCircle size={18} className="shrink-0" />
+                        {error}
+                    </div>
+                )}
 
                 {/* Filters Row */}
                 <div className="mb-6 flex flex-col md:flex-row gap-3" style={{ animationDelay: "100ms" }}>
                     <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2 flex-1">
                         <Search size={18} className="text-muted-foreground" />
-                        <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search by URL..." className="bg-transparent text-sm text-foreground placeholder-muted-foreground outline-none flex-1" id="history-search-input" />
+                        <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Buscar por URL..." className="bg-transparent text-sm text-foreground placeholder-muted-foreground outline-none flex-1" id="history-search-input" />
                     </div>
 
                     <div className="flex gap-3">
@@ -122,16 +129,16 @@ export default function History() {
                             <Filter size={16} className="text-muted-foreground" />
                             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-transparent text-sm text-foreground outline-none appearance-none pr-4 cursor-pointer">
                                 <option value="all" className="bg-background">
-                                    All Status
+                                    Todos los Estados
                                 </option>
                                 <option value="completed" className="bg-background">
-                                    Completed
+                                    Completado
                                 </option>
                                 <option value="processing" className="bg-background">
-                                    Processing
+                                    En proceso
                                 </option>
                                 <option value="failed" className="bg-background">
-                                    Failed
+                                    Fallido
                                 </option>
                             </select>
                         </div>
@@ -139,16 +146,16 @@ export default function History() {
                             <ArrowUpDown size={16} className="text-muted-foreground" />
                             <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="bg-transparent text-sm text-foreground outline-none appearance-none pr-4 cursor-pointer">
                                 <option value="newest" className="bg-background">
-                                    Newest First
+                                    Más recientes
                                 </option>
                                 <option value="oldest" className="bg-background">
-                                    Oldest First
+                                    Más antiguos
                                 </option>
                                 <option value="score_high" className="bg-background">
-                                    Highest Score
+                                    Mayor puntuación
                                 </option>
                                 <option value="score_low" className="bg-background">
-                                    Lowest Score
+                                    Menor puntuación
                                 </option>
                             </select>
                         </div>
@@ -163,8 +170,8 @@ export default function History() {
                 ) : processedData.length === 0 ? (
                     <div className="glass rounded-2xl p-12 text-center">
                         <Search size={48} className="mx-auto text-muted-foreground mb-4 opacity-50" />
-                        <h3 className="text-lg font-semibold text-foreground mb-2">{searchQuery ? "No matching analyses" : "No analyses yet"}</h3>
-                        <p className="text-sm text-muted-foreground">{searchQuery ? "Try a different search term." : "Run your first SEO analysis to see it here."}</p>
+                        <h3 className="text-lg font-semibold text-foreground mb-2">{searchQuery ? "No se encontraron análisis" : "Aún no hay análisis"}</h3>
+                        <p className="text-sm text-muted-foreground">{searchQuery ? "Intenta con otro término de búsqueda." : "Realiza tu primera auditoría SEO para verla aquí."}</p>
                     </div>
                 ) : (
                     <div className="space-y-3" style={{ animationDelay: "200ms" }}>
@@ -190,7 +197,7 @@ export default function History() {
                                     <Link to={`/report/${a._id}`} className="text-sm font-medium text-foreground hover:text-primary transition-colors truncate block">
                                         {(() => {
                                             try {
-                                                return new URL(a.url).hostname;
+                                                return new URL(a.url.startsWith("http") ? a.url : `https://${a.url}`).hostname;
                                             } catch {
                                                 return a.url;
                                             }
@@ -202,7 +209,9 @@ export default function History() {
                                             <Clock size={12} />
                                             {new Date(a.createdAt).toLocaleDateString()}
                                         </span>
-                                        <span className={`text-xs px-2 py-0.5 rounded-full ${a.status === "completed" ? "bg-success/10 text-success" : a.status === "processing" ? "bg-primary/10 text-primary" : "bg-danger/10 text-danger"}`}>{a.status}</span>
+                                        <span className={`text-xs px-2 py-0.5 rounded-full ${a.status === "completed" ? "bg-success/10 text-success" : a.status === "processing" ? "bg-primary/10 text-primary" : "bg-danger/10 text-danger"}`}>
+                                            {a.status === "completed" ? "Completado" : a.status === "processing" ? "En proceso" : "Fallido"}
+                                        </span>
                                     </div>
                                 </div>
 
@@ -210,10 +219,10 @@ export default function History() {
                                 {a.status === "completed" && (
                                     <div className="hidden lg:grid grid-cols-4 gap-4">
                                         {[
-                                            { label: "SEO", value: a.categories.seo },
-                                            { label: "Perf", value: a.categories.performance },
-                                            { label: "A11y", value: a.categories.accessibility },
-                                            { label: "BP", value: a.categories.bestPractices },
+                                            { label: "SEO", value: a.categories?.seo || 0 },
+                                            { label: "Rend", value: a.categories?.performance || 0 },
+                                            { label: "Acces", value: a.categories?.accessibility || 0 },
+                                            { label: "BP", value: a.categories?.bestPractices || 0 },
                                         ].map((c) => (
                                             <div key={c.label} className="text-center w-12">
                                                 <p className={`text-sm font-bold ${getScoreClass(c.value)}`}>{c.value}</p>
@@ -225,10 +234,10 @@ export default function History() {
 
                                 {/* Actions */}
                                 <div className="flex items-center gap-2 shrink-0">
-                                    <Link to={`/report/${a._id}`} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary transition-all" title="View Report">
+                                    <Link to={`/report/${a._id}`} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary transition-all" title="Ver Reporte">
                                         <ExternalLink size={16} />
                                     </Link>
-                                    <button onClick={() => handleDelete(a._id)} disabled={deleting === a._id} className="p-2 rounded-lg hover:bg-danger/10 text-muted-foreground hover:text-danger transition-all disabled:opacity-50" title="Delete">
+                                    <button onClick={() => handleDelete(a._id)} disabled={deleting === a._id} className="p-2 rounded-lg hover:bg-danger/10 text-muted-foreground hover:text-danger transition-all disabled:opacity-50" title="Eliminar">
                                         {deleting === a._id ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
                                     </button>
                                 </div>
@@ -241,13 +250,13 @@ export default function History() {
                 {totalPages > 1 && (
                     <div className="flex items-center justify-center gap-2 mt-8">
                         <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="px-4 py-2 rounded-xl glass text-sm text-foreground disabled:opacity-30 hover:bg-muted/50 transition-all">
-                            Previous
+                            Anterior
                         </button>
                         <span className="px-4 py-2 text-sm text-muted-foreground">
-                            Page {page} of {totalPages}
+                            Página {page} de {totalPages}
                         </span>
                         <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="px-4 py-2 rounded-xl glass text-sm text-foreground disabled:opacity-30 hover:bg-muted/50 transition-all">
-                            Next
+                            Siguiente
                         </button>
                     </div>
                 )}

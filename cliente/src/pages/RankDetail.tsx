@@ -2,7 +2,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Target, Globe, Clock, TrendingUp, TrendingDown, Minus, RefreshCw, AlertCircle, ExternalLink, Trophy, Users, Calendar, Loader2 } from "lucide-react";
-import { dummyWebsiteRanking } from "../assets/assets";
 import { useAppContext } from "../context/AppContext";
 
 interface RankHistoryEntry {
@@ -227,7 +226,7 @@ export default function RankDetail() {
         ctx.fillStyle = textColor;
         ctx.font = "11px Outfit";
         ctx.textAlign = "center";
-        ctx.fillText("Position", 0, 0);
+        ctx.fillText("Posición", 0, 0);
         ctx.restore();
     };
 
@@ -268,9 +267,9 @@ export default function RankDetail() {
             <div className="min-h-screen bg-background flex items-center justify-center">
                 <div className="text-center glass-strong rounded-2xl p-10">
                     <AlertCircle size={48} className="mx-auto text-danger mb-4" />
-                    <h2 className="text-xl font-bold text-foreground mb-2">Tracking Not Found</h2>
+                    <h2 className="text-xl font-bold text-foreground mb-2">Seguimiento No Encontrado</h2>
                     <Link to="/rank-tracker" className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground mt-4 inline-block" style={{ color: "var(--primary-foreground)" }}>
-                        Back to Rank Tracker
+                        Volver al Rastreador
                     </Link>
                 </div>
             </div>
@@ -279,9 +278,9 @@ export default function RankDetail() {
 
     const change = getChangeIndicator(tracking.positionChange);
     const tabs = [
-        { id: "overview", label: "Overview" },
-        { id: "competitors", label: `Competitors (${tracking.competitors.length})` },
-        { id: "history", label: "History" },
+        { id: "overview", label: "Resumen" },
+        { id: "competitors", label: `Competidores (${tracking.competitors.length})` },
+        { id: "history", label: "Historial" },
     ];
 
     return (
@@ -291,7 +290,7 @@ export default function RankDetail() {
                 <div className="mb-8">
                     <Link to="/rank-tracker" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors">
                         <ArrowLeft size={16} />
-                        Back to Rank Tracker
+                        Volver al Rastreador
                     </Link>
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
@@ -302,13 +301,13 @@ export default function RankDetail() {
                                 <Globe size={14} />
                                 <span>{tracking.domain}</span>
                                 <a href={tracking.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline flex items-center gap-1">
-                                    Visit <ExternalLink size={12} />
+                                    Visitar <ExternalLink size={12} />
                                 </a>
                             </div>
                         </div>
                         <button onClick={handleRefresh} disabled={refreshing || tracking.status === "checking"} className="glass px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 hover:bg-muted/50 transition-all disabled:opacity-50 self-start text-foreground">
                             <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
-                            Refresh Now
+                            {refreshing ? "Actualizando..." : "Actualizar Ahora"}
                         </button>
                     </div>
                 </div>
@@ -318,40 +317,40 @@ export default function RankDetail() {
                     <div className="glass-strong rounded-2xl p-6 text-center">
                         <p className="text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1">
                             <Target size={14} />
-                            Current Position
+                            Posición Actual
                         </p>
-                        {tracking.status === "checking" ? <Loader2 size={32} className="animate-spin mx-auto text-primary" /> : <p className={`text-4xl font-bold ${getPositionColor(tracking.currentPosition)}`}>{tracking.currentPosition ? `#${tracking.currentPosition}` : "Not Ranked"}</p>}
-                        {tracking.currentPage && <p className="text-xs text-muted-foreground mt-1">Page {tracking.currentPage}</p>}
+                        {tracking.status === "checking" ? <Loader2 size={32} className="animate-spin mx-auto text-primary" /> : <p className={`text-4xl font-bold ${getPositionColor(tracking.currentPosition)}`}>{tracking.currentPosition ? `#${tracking.currentPosition}` : "Sin ranking"}</p>}
+                        {tracking.currentPage && <p className="text-xs text-muted-foreground mt-1">Página {tracking.currentPage}</p>}
                     </div>
 
-                    <div className="glass rounded-2xl p-6 text-center">
+                    <div className="glass-strong rounded-2xl p-6 text-center">
                         <p className="text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1">
                             <TrendingUp size={14} />
-                            Position Change
+                            Cambio de Posición
                         </p>
                         <div className={`text-3xl font-bold flex items-center justify-center gap-2 ${change.class}`}>
                             {change.icon}
                             {change.text}
                         </div>
-                        <p className="text-xs text-muted-foreground mt-1">since last check</p>
+                        <p className="text-xs text-muted-foreground mt-1">desde el último chequeo</p>
                     </div>
 
-                    <div className="glass rounded-2xl p-6 text-center">
+                    <div className="glass-strong rounded-2xl p-6 text-center">
                         <p className="text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1">
                             <Trophy size={14} />
-                            Best Position
+                            Mejor Posición
                         </p>
                         <p className={`text-3xl font-bold ${getPositionColor(tracking.bestPosition)}`}>{tracking.bestPosition ? `#${tracking.bestPosition}` : "—"}</p>
-                        <p className="text-xs text-muted-foreground mt-1">all time</p>
+                        <p className="text-xs text-muted-foreground mt-1">histórico</p>
                     </div>
 
-                    <div className="glass rounded-2xl p-6 text-center">
+                    <div className="glass-strong rounded-2xl p-6 text-center">
                         <p className="text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1">
                             <Calendar size={14} />
-                            Data Points
+                            Puntos de Datos
                         </p>
                         <p className="text-3xl font-bold text-accent">{tracking.rankHistory.length}</p>
-                        <p className="text-xs text-muted-foreground mt-1">{tracking.lastChecked ? `Last: ${new Date(tracking.lastChecked).toLocaleDateString()}` : "Never checked"}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{tracking.lastChecked ? `Último: ${new Date(tracking.lastChecked).toLocaleDateString()}` : "Nunca chequeado"}</p>
                     </div>
                 </div>
 
@@ -377,7 +376,7 @@ export default function RankDetail() {
                             <div className="glass rounded-2xl p-6">
                                 <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                                     <TrendingUp size={20} className="text-primary" />
-                                    Ranking History
+                                    Historial de Posiciones
                                 </h3>
                                 {tracking.rankHistory.filter((h) => h.position !== null).length > 0 ? (
                                     <div className="relative" style={{ height: "300px" }}>
@@ -386,10 +385,10 @@ export default function RankDetail() {
                                 ) : (
                                     <div className="text-center py-12 text-muted-foreground">
                                         <Calendar size={32} className="mx-auto mb-2 opacity-50" />
-                                        <p className="text-sm">No ranking data yet. Check back after the daily tracking runs.</p>
+                                        <p className="text-sm">Aún no hay datos de posiciones. Vuelve a consultar después del próximo chequeo diario.</p>
                                     </div>
                                 )}
-                                <p className="text-xs text-muted-foreground mt-3 text-center">↑ Lower position number = higher rank. Updated daily at 6:00 AM UTC.</p>
+                                <p className="text-xs text-muted-foreground mt-3 text-center">↑ Menor número de posición = mejor ranking. Actualizado a diario a las 6:00 AM UTC.</p>
                             </div>
 
                             {/* Top 3 Competitors Preview */}
@@ -398,10 +397,10 @@ export default function RankDetail() {
                                     <div className="flex items-center justify-between mb-4">
                                         <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
                                             <Users size={20} className="text-accent" />
-                                            Top Competitors
+                                            Principales Competidores
                                         </h3>
                                         <button onClick={() => setActiveTab("competitors")} className="text-sm text-primary hover:underline">
-                                            View All →
+                                            Ver Todos →
                                         </button>
                                     </div>
                                     <div className="space-y-2">
@@ -432,7 +431,7 @@ export default function RankDetail() {
                         <div className="glass rounded-2xl p-6">
                             <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                                 <Users size={20} className="text-accent" />
-                                Competitors for "{tracking.keyword}"
+                                Competidores para "{tracking.keyword}"
                             </h3>
                             {tracking.competitors.length > 0 ? (
                                 <div className="space-y-3">
@@ -446,7 +445,7 @@ export default function RankDetail() {
                                                     #{comp.position}
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="text-sm font-medium text-foreground">{comp.title || "Untitled"}</p>
+                                                    <p className="text-sm font-medium text-foreground">{comp.title || "Sin título"}</p>
                                                     <p className="text-xs text-primary mt-0.5">{comp.domain}</p>
                                                     {comp.snippet && <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2">{comp.snippet}</p>}
                                                 </div>
@@ -460,7 +459,7 @@ export default function RankDetail() {
                             ) : (
                                 <div className="text-center py-12 text-muted-foreground">
                                     <Users size={32} className="mx-auto mb-2 opacity-50" />
-                                    <p className="text-sm">No competitor data available yet.</p>
+                                    <p className="text-sm">Aún no hay datos de competidores disponibles.</p>
                                 </div>
                             )}
                         </div>
@@ -470,7 +469,7 @@ export default function RankDetail() {
                         <div className="glass rounded-2xl p-6">
                             <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                                 <Clock size={20} className="text-accent" />
-                                Ranking History
+                                Historial de Posiciones
                             </h3>
                             {tracking.rankHistory.length > 0 ? (
                                 <div className="space-y-2">
@@ -494,7 +493,7 @@ export default function RankDetail() {
                                                 </div>
                                                 <div className="flex-1 min-w-0">
                                                     <p className="text-sm font-medium text-foreground">
-                                                        {new Date(entry.date).toLocaleDateString("en-US", {
+                                                        {new Date(entry.date).toLocaleDateString("es-ES", {
                                                             weekday: "short",
                                                             year: "numeric",
                                                             month: "short",
@@ -502,12 +501,12 @@ export default function RankDetail() {
                                                         })}
                                                     </p>
                                                     <div className="flex items-center gap-3 mt-0.5">
-                                                        {entry.page && <span className="text-xs text-muted-foreground">Page {entry.page}</span>}
+                                                        {entry.page && <span className="text-xs text-muted-foreground">Página {entry.page}</span>}
                                                         {entry.title && <span className="text-xs text-muted-foreground truncate">{entry.title}</span>}
                                                     </div>
                                                 </div>
                                                 <div className="text-right shrink-0">
-                                                    <p className={`text-lg font-bold ${getPositionColor(entry.position)}`}>{entry.position || "N/R"}</p>
+                                                    <p className={`text-lg font-bold ${getPositionColor(entry.position)}`}>{entry.position ? `#${entry.position}` : "S/R"}</p>
                                                 </div>
                                             </div>
                                         ))}
@@ -515,7 +514,7 @@ export default function RankDetail() {
                             ) : (
                                 <div className="text-center py-12 text-muted-foreground">
                                     <Calendar size={32} className="mx-auto mb-2 opacity-50" />
-                                    <p className="text-sm">No history data yet. Data will appear after the first rank check.</p>
+                                    <p className="text-sm">Aún no hay datos históricos. Los datos aparecerán después del primer chequeo de posición.</p>
                                 </div>
                             )}
                         </div>

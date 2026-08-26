@@ -56,13 +56,13 @@ export default function Login({ state }: { state: string }) {
                 <div className="bg-card border border-border rounded-2xl p-8">
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="text-center py-5">
-                            <h1 className="text-2xl text-foreground">Welcome back</h1>
-                            <p className="text-muted-foreground text-sm mt-1">{isLoginState ? "Sign in to your" : "Create a"} Rankora account</p>
+                            <h1 className="text-2xl text-foreground">{isLoginState ? "Bienvenido de nuevo" : "Crear una cuenta"}</h1>
+                            <p className="text-muted-foreground text-sm mt-1">{isLoginState ? "Inicia sesión en tu cuenta de" : "Regístrate en"} Rankora</p>
                         </div>
 
                         {!isLoginState && (
                             <label>
-                                <div className="block text-sm text-foreground mb-1.5">Name</div>
+                                <div className="block text-sm text-foreground mb-1.5">Nombre</div>
                                 <div className="relative">
                                     <User2Icon size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                                     <input
@@ -70,14 +70,14 @@ export default function Login({ state }: { state: string }) {
                                         required
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
-                                        placeholder="Enter your name"
+                                        placeholder="Ingresa tu nombre"
                                         className="w-full pl-11 pr-4 py-3 rounded-lg bg-muted/60 border border-border text-foreground placeholder-muted-foreground outline-none focus:border-primary/50 transition-colors text-sm"
                                     />
                                 </div>
                             </label>
                         )}
                         <label>
-                            <div className="block text-sm text-foreground mb-1.5 mt-4">Email</div>
+                            <div className="block text-sm text-foreground mb-1.5 mt-4">Correo electrónico</div>
                             <div className="relative">
                                 <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                                 <input
@@ -85,14 +85,14 @@ export default function Login({ state }: { state: string }) {
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="you@example.com"
+                                    placeholder="tu@ejemplo.com"
                                     className="w-full pl-11 pr-4 py-3 rounded-lg bg-muted/60 border border-border text-foreground placeholder-muted-foreground outline-none focus:border-primary/50 transition-colors text-sm"
                                 />
                             </div>
                         </label>
 
                         <label>
-                            <div className="block text-sm text-foreground mb-1.5 mt-4">Password</div>
+                            <div className="block text-sm text-foreground mb-1.5 mt-4">Contraseña</div>
                             <div className="relative">
                                 <Lock size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                                 <input
@@ -100,7 +100,7 @@ export default function Login({ state }: { state: string }) {
                                     required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="Enter your password"
+                                    placeholder="Ingresa tu contraseña"
                                     className="w-full pl-11 pr-4 py-3 rounded-lg bg-muted/60 border border-border text-foreground placeholder-muted-foreground outline-none focus:border-primary/50 transition-colors text-sm"
                                 />
                             </div>
@@ -118,9 +118,9 @@ export default function Login({ state }: { state: string }) {
                 </div>
 
                 <p className="text-center text-sm text-muted-foreground mt-6">
-                    {isLoginState ? "Don't have an account?" : "Already have an account?"}
+                    {isLoginState ? "¿No tienes una cuenta?" : "¿Ya tienes una cuenta?"}
                     <button onClick={() => setIsLoginState((prev) => !prev)} className="text-primary hover:underline font-medium pl-1">
-                        {isLoginState ? "Sign up" : "Sign in"}
+                        {isLoginState ? "Regístrate" : "Inicia sesión"}
                     </button>
                 </p>
             </div>

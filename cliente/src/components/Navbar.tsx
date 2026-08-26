@@ -21,7 +21,7 @@ export default function Navbar() {
     const navLinks = [
         { path: "/dashboard", label: "Panel", icon: <BarChart3 size={18} /> },
         { path: "/analyze", label: "Analizar", icon: <Search size={18} /> },
-        { path: "/rank-tracker", label: "Rank Tracker", icon: <Target size={18} /> },
+        { path: "/rank-tracker", label: "Rastreador", icon: <Target size={18} /> },
         { path: "/history", label: "Historial", icon: <History size={18} /> },
     ];
 
@@ -49,7 +49,7 @@ export default function Navbar() {
 
                     {/* Right side */}
                     <div className="hidden md:flex items-center gap-3">
-                        <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-full transition-colors flex items-center justify-center" aria-label="Toggle theme">
+                        <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-full transition-colors flex items-center justify-center" aria-label="Cambiar tema">
                             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
                         </button>
 

@@ -30,3 +30,8 @@ lerna-debug.log*
 .DS_Store
 Thumbs.db
 *.local
+
+# Project notes
+MVP.MD
+mvp.md
+MVP.md

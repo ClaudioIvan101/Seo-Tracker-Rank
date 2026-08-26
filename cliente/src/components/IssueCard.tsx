@@ -15,17 +15,17 @@ export default function IssueCard({ issue }: { issue: Issue }) {
         critical: {
             icon: <AlertCircle size={16} />,
             class: "severity-critical",
-            label: "Critical",
+            label: "Crítico",
         },
         warning: {
             icon: <AlertTriangle size={16} />,
             class: "severity-warning",
-            label: "Warning",
+            label: "Advertencia",
         },
         info: {
             icon: <Info size={16} />,
             class: "severity-info",
-            label: "Info",
+            label: "Informativo",
         },
     };
 
