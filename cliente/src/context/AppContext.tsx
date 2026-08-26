@@ -29,7 +29,12 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+const BACKEND_URL =
+    import.meta.env.VITE_BACKEND_URL && !import.meta.env.VITE_BACKEND_URL.includes("-jdtdbpk84-")
+        ? import.meta.env.VITE_BACKEND_URL
+        : import.meta.env.PROD
+        ? "https://seo-track-server.vercel.app"
+        : "http://localhost:5000";
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
