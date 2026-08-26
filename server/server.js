@@ -10,7 +10,12 @@ import { startRankTrackingCron } from "./cron/rankTrackingCron.js";
 connectDB();
 const app = express();
 
-app.use(cors());
+app.use(cors({
+    origin: "*",
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "token", "X-Requested-With"]
+}));
+app.options("*", cors());
 app.use(express.json());
 
 app.get('/', (req, res) => res.send("server is running"))
