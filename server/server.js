@@ -7,8 +7,10 @@ import rankRouter from "./routes/rankRoutes.js";
 import analysisRouter from "./routes/analysisRoutes.js";
 import { startRankTrackingCron } from "./cron/rankTrackingCron.js";
 
-connectDB();
 const app = express();
+
+// Initialize DB connection
+connectDB();
 
 app.use(cors({
     origin: "*",
@@ -18,17 +20,29 @@ app.use(cors({
 app.options("*", cors());
 app.use(express.json());
 
-app.get('/', (req, res) => res.send("server is running"))
+// Ensure DB is connected for every serverless invocation
+app.use(async (req, res, next) => {
+    await connectDB();
+    next();
+});
 
-//routes
+app.get('/', (req, res) => res.send("server is running"));
+
+// routes
 app.use('/api/auth', authRoutes);
 app.use('/api/rank', rankRouter);
 app.use('/api/analysis', analysisRouter);
 
-// Start cron jobs
-startRankTrackingCron();
+// Start cron jobs only if not running in a serverless environment
+if (!process.env.VERCEL) {
+    startRankTrackingCron();
+}
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => console.log(`SERVER RUNNING ON PORT ${PORT}`))
+if (!process.env.VERCEL) {
+    app.listen(PORT, () => console.log(`SERVER RUNNING ON PORT ${PORT}`));
+}
+
+export default app;
 
