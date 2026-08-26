@@ -1,6 +1,12 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
-const googleAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+let googleAIInstance = null;
+const getGoogleAI = () => {
+    if (!googleAIInstance) {
+        googleAIInstance = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+    }
+    return googleAIInstance;
+};
 
 export const seoAnalysisSchema = {
     type: Type.OBJECT,
@@ -109,7 +115,8 @@ Severity levels must be exactly one of: "critical", "warning", or "info".
 Provide 5-15 issues sorted by severity (critical first). Be specific and actionable with recommendations.
 Extract top 10 keywords by frequency from the page content.`;
 
-        const response = await googleAI.models.generateContent({
+        const ai = getGoogleAI();
+        const response = await ai.models.generateContent({
             model: "gemini-3.6-flash",
             contents: [
                 { role: "user", parts: [{ text: prompt }] },
