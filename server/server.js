@@ -17,7 +17,9 @@ app.use(cors({
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "token", "X-Requested-With"]
 }));
-app.options("*", cors());
+// `app.use(cors())` already handles CORS preflight requests. Express 5 no
+// longer accepts the bare `*` route pattern, which caused the serverless
+// function to fail during startup.
 app.use(express.json());
 
 // Ensure DB is connected for every serverless invocation
