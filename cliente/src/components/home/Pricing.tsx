@@ -1,7 +1,48 @@
-import { Link } from "react-router-dom";
-import { CheckCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { CheckCircle, Loader2 } from "lucide-react";
+import toast from "react-hot-toast";
+import { useAppContext } from "../../context/AppContext";
 
 export default function Pricing() {
+    const { user, api } = useAppContext();
+    const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const [proPlan, setProPlan] = useState({ amount: 26600, referenceUsd: 19 });
+
+    useEffect(() => {
+        api.get("/api/billing/plan")
+            .then(({ data }) => {
+                if (data.success && data.plan) {
+                    setProPlan({ amount: data.plan.amount, referenceUsd: data.plan.referenceUsd });
+                }
+            })
+            .catch(() => undefined);
+    }, []);
+
+    const startSubscription = async () => {
+        if (!user) {
+            navigate("/login?redirect=/");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const { data } = await api.post("/api/billing/subscriptions");
+            if (!data.initPoint) throw new Error();
+            window.location.assign(data.initPoint);
+        } catch (error: any) {
+            const code = error.response?.data?.code;
+            if (code === "ALREADY_SUBSCRIBED") {
+                toast.success("Ya tenés una suscripción Pro activa.");
+            } else {
+                toast.error("No pudimos iniciar el checkout. Intentá nuevamente.");
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <section className="relative md:min-h-screen flex flex-col justify-center items-center max-lg:py-24">
             <div className="max-w-5xl w-full mx-auto px-4 ">
@@ -39,9 +80,10 @@ export default function Pricing() {
                         </div>
                         <h3 className="text-xl font-semibold mb-1 text-foreground">Pro</h3>
                         <div className="flex items-baseline gap-1 mb-6">
-                            <span className="text-4xl font-bold text-primary font-display">$19</span>
-                            <span className="text-muted-foreground">/mes</span>
+                            <span className="text-4xl font-bold text-primary font-display">${new Intl.NumberFormat("es-AR").format(proPlan.amount)}</span>
+                            <span className="text-muted-foreground">ARS/mes</span>
                         </div>
+                        <p className="text-xs text-muted-foreground -mt-4 mb-6">Aprox. USD {proPlan.referenceUsd}/mes</p>
                         <ul className="space-y-3 mb-8 flex-1">
                             {["Análisis ilimitados", "Procesamiento prioritario", "Análisis de competidores", "Historial de rankings", "Acceso a la API", "Reportes por email"].map((item) => (
                                 <li key={item} className="flex items-center gap-2 text-[15px] text-muted-foreground">
@@ -50,8 +92,8 @@ export default function Pricing() {
                                 </li>
                             ))}
                         </ul>
-                        <button className="w-full py-3 rounded-full bg-primary text-white text-center text-[15px] font-medium hover:bg-primary-dark transition-colors">
-                            Actualizar a Pro
+                        <button onClick={startSubscription} disabled={loading || user?.plan === "pro"} className="w-full py-3 rounded-full bg-primary text-white text-center text-[15px] font-medium hover:bg-primary-dark transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                            {loading ? <Loader2 size={18} className="animate-spin" /> : user?.plan === "pro" ? "Plan Pro activo" : "Actualizar a Pro"}
                         </button>
                     </div>
                 </div>

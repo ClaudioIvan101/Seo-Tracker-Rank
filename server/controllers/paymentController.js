@@ -1,6 +1,67 @@
 import { validateMercadoPagoWebhook } from "../services/mercadoPagoWebhookService.js";
+import Payment from "../models/Payment.js";
+import Subscription from "../models/Subscription.js";
+import User from "../models/User.js";
+import { MercadoPagoApiError, getMercadoPagoPayment, getMercadoPagoSubscription } from "../services/mercadoPagoService.js";
 
-export const receiveMercadoPagoWebhook = (req, res) => {
+const getWebhookType = (req) => req.body?.type || req.query.type;
+
+const syncSubscription = async (subscriptionId) => {
+    const remoteSubscription = await getMercadoPagoSubscription({
+        accessToken: process.env.MP_ACCESS_TOKEN,
+        subscriptionId,
+    });
+
+    await Subscription.findOneAndUpdate(
+        { mercadoPagoSubscriptionId: String(remoteSubscription.id) },
+        {
+            $set: {
+                status: remoteSubscription.status,
+                nextPaymentDate: remoteSubscription.next_payment_date || null,
+            },
+        },
+    );
+};
+
+const syncPayment = async (paymentId) => {
+    const remotePayment = await getMercadoPagoPayment({
+        accessToken: process.env.MP_ACCESS_TOKEN,
+        paymentId,
+    });
+
+    const subscription = await Subscription.findOne({ externalReference: remotePayment.external_reference });
+    if (!subscription) return;
+
+    const paymentStatus = remotePayment.status || "unknown";
+    const paidAt = remotePayment.date_approved || remotePayment.date_created || null;
+
+    await Payment.findOneAndUpdate(
+        { mercadoPagoPaymentId: String(remotePayment.id) },
+        {
+            $set: {
+                subscription: subscription._id,
+                user: subscription.user,
+                status: paymentStatus,
+                amount: remotePayment.transaction_amount ?? null,
+                currency: remotePayment.currency_id || null,
+                paidAt,
+            },
+        },
+        { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+
+    if (paymentStatus === "approved") {
+        await Promise.all([
+            User.updateOne({ _id: subscription.user }, { $set: { plan: "pro" } }),
+            Subscription.updateOne(
+                { _id: subscription._id },
+                { $set: { lastPaymentAt: paidAt } },
+            ),
+        ]);
+    }
+};
+
+export const receiveMercadoPagoWebhook = async (req, res) => {
     const secret = process.env.MP_WEBHOOK_SECRET;
 
     if (!secret) {
@@ -19,6 +80,29 @@ export const receiveMercadoPagoWebhook = (req, res) => {
         return res.status(401).json({ success: false, code: "INVALID_WEBHOOK_SIGNATURE" });
     }
 
-    // A payment-to-user mapping will be added with Checkout Pro before plans change here.
-    return res.status(200).json({ success: true, received: true });
+    if (!process.env.MP_ACCESS_TOKEN) {
+        console.error("Mercado Pago webhook received without MP_ACCESS_TOKEN configured");
+        return res.status(503).json({ success: false, code: "BILLING_NOT_CONFIGURED" });
+    }
+
+    try {
+        const resourceId = req.query["data.id"];
+        const type = getWebhookType(req);
+
+        if (type === "subscription_preapproval") {
+            await syncSubscription(resourceId);
+        } else if (type === "payment") {
+            await syncPayment(resourceId);
+        }
+
+        return res.status(200).json({ success: true, received: true });
+    } catch (error) {
+        if (error instanceof MercadoPagoApiError) {
+            console.error(`Mercado Pago webhook resource lookup failed with status ${error.status}`);
+        } else {
+            console.error("Mercado Pago webhook processing failed:", error.message);
+        }
+
+        return res.status(500).json({ success: false, code: "WEBHOOK_PROCESSING_FAILED" });
+    }
 };

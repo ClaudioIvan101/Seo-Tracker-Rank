@@ -75,15 +75,22 @@ export const homefooterLinks = [
 ];
 
 export const HomeWave = () => (
-    <svg className="w-full h-[15vh] min-h-[60px] max-h-[120px]" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shapeRendering="auto">
+    <svg className="w-full h-[8vh] min-h-[40px] max-h-[75px] opacity-65 dark:opacity-45 translate-y-2" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shapeRendering="geometricPrecision">
         <defs>
-            <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+            <linearGradient id="topo-stroke-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.0" />
+                <stop offset="20%" stopColor="var(--accent)" stopOpacity="0.5" />
+                <stop offset="50%" stopColor="var(--accent)" stopOpacity="0.9" />
+                <stop offset="80%" stopColor="var(--accent)" stopOpacity="0.5" />
+                <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.0" />
+            </linearGradient>
+            <path id="topo-wave-line" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18" />
         </defs>
-        <g className="parallax">
-            <use xlinkHref="#gentle-wave" x="48" y="0" fill="var(--accent)" opacity="0.05" />
-            <use xlinkHref="#gentle-wave" x="48" y="3" fill="var(--accent)" opacity="0.1" />
-            <use xlinkHref="#gentle-wave" x="48" y="5" fill="var(--accent)" opacity="0.15" />
-            <use xlinkHref="#gentle-wave" x="48" y="7" fill="var(--accent)" opacity="0.2" />
+        <g className="parallax" fill="none" stroke="url(#topo-stroke-gradient)">
+            <use xlinkHref="#topo-wave-line" x="48" y="0" strokeWidth="0.75" opacity="0.85" />
+            <use xlinkHref="#topo-wave-line" x="48" y="3" strokeWidth="0.65" opacity="0.6" />
+            <use xlinkHref="#topo-wave-line" x="48" y="5.5" strokeWidth="0.55" opacity="0.4" />
+            <use xlinkHref="#topo-wave-line" x="48" y="8" strokeWidth="0.45" opacity="0.2" />
         </g>
     </svg>
 );

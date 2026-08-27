@@ -6,6 +6,7 @@ import authRoutes from "./routes/authRoutes.js";
 import rankRouter from "./routes/rankRoutes.js";
 import analysisRouter from "./routes/analysisRoutes.js";
 import paymentRouter from "./routes/paymentRoutes.js";
+import billingRouter from "./routes/billingRoutes.js";
 import { startRankTrackingCron } from "./cron/rankTrackingCron.js";
 
 const app = express();
@@ -36,6 +37,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/rank', rankRouter);
 app.use('/api/analysis', analysisRouter);
 app.use('/api/payments', paymentRouter);
+app.use('/api/billing', billingRouter);
 
 // Start cron jobs only if not running in a serverless environment
 if (!process.env.VERCEL) {

@@ -1,0 +1,107 @@
+import crypto from "node:crypto";
+import User from "../models/User.js";
+import Subscription from "../models/Subscription.js";
+import { MercadoPagoApiError, createPendingSubscription } from "../services/mercadoPagoService.js";
+
+const getBillingConfig = () => {
+    const amount = Number(process.env.PRO_PRICE_ARS);
+    const referenceUsd = Number(process.env.PRO_REFERENCE_USD);
+    const frontendUrl = process.env.FRONTEND_URL;
+
+    if (!process.env.MP_ACCESS_TOKEN || !frontendUrl || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(referenceUsd) || referenceUsd <= 0) {
+        return null;
+    }
+
+    try {
+        const parsedUrl = new URL(frontendUrl);
+        if (parsedUrl.protocol !== "https:") return null;
+        return { amount, referenceUsd, frontendUrl: parsedUrl.toString() };
+    } catch {
+        return null;
+    }
+};
+
+export const getProPlan = (req, res) => {
+    const config = getBillingConfig();
+    if (!config) {
+        return res.status(503).json({ success: false, code: "BILLING_NOT_CONFIGURED" });
+    }
+
+    return res.status(200).json({
+        success: true,
+        plan: {
+            amount: config.amount,
+            currency: "ARS",
+            referenceUsd: config.referenceUsd,
+            interval: "month",
+        },
+    });
+};
+
+export const createProSubscription = async (req, res) => {
+    const config = getBillingConfig();
+    if (!config) {
+        return res.status(503).json({ success: false, code: "BILLING_NOT_CONFIGURED" });
+    }
+
+    try {
+        const user = await User.findById(req.user.id).select("_id email plan");
+        if (!user) {
+            return res.status(404).json({ success: false, code: "USER_NOT_FOUND" });
+        }
+
+        const existing = await Subscription.findOne({
+            user: user._id,
+            status: { $in: ["pending", "authorized"] },
+        }).sort({ createdAt: -1 });
+
+        if (existing?.status === "authorized") {
+            return res.status(409).json({ success: false, code: "ALREADY_SUBSCRIBED" });
+        }
+
+        if (existing) {
+            return res.status(200).json({ success: true, initPoint: existing.initPoint });
+        }
+
+        const externalReference = `rankora:pro:${user._id}:${crypto.randomUUID()}`;
+        const remoteSubscription = await createPendingSubscription({
+            accessToken: process.env.MP_ACCESS_TOKEN,
+            user,
+            externalReference,
+            frontendUrl: config.frontendUrl,
+            amount: config.amount,
+            referenceUsd: config.referenceUsd,
+        });
+
+        if (!remoteSubscription.id || !remoteSubscription.init_point) {
+            console.error("Mercado Pago subscription response missing required identifiers");
+            return res.status(502).json({ success: false, code: "INVALID_PROVIDER_RESPONSE" });
+        }
+
+        await Subscription.create({
+            user: user._id,
+            externalReference,
+            mercadoPagoSubscriptionId: remoteSubscription.id,
+            status: remoteSubscription.status || "pending",
+            initPoint: remoteSubscription.init_point,
+            amount: config.amount,
+            currency: "ARS",
+            referenceUsd: config.referenceUsd,
+            nextPaymentDate: remoteSubscription.next_payment_date || null,
+        });
+
+        return res.status(201).json({ success: true, initPoint: remoteSubscription.init_point });
+    } catch (error) {
+        if (error instanceof MercadoPagoApiError) {
+            console.error(`Mercado Pago subscription creation failed with status ${error.status}`);
+            return res.status(502).json({ success: false, code: "PAYMENT_PROVIDER_ERROR" });
+        }
+
+        if (error?.code === 11000) {
+            return res.status(409).json({ success: false, code: "SUBSCRIPTION_ALREADY_EXISTS" });
+        }
+
+        console.error("Pro subscription creation failed:", error.message);
+        return res.status(500).json({ success: false, code: "SUBSCRIPTION_CREATION_FAILED" });
+    }
+};
