@@ -131,11 +131,11 @@ export default function Report() {
     if (error || !analysis) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center">
-                <div className="text-center bg-card border border-border rounded-2xl p-10">
+                <div className="text-center bg-card border border-border p-10" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow)' }}>
                     <AlertCircle size={48} className="mx-auto text-danger mb-4" />
-                    <h2 className="text-xl font-bold text-foreground mb-2">Reporte No Encontrado</h2>
-                    <p className="text-muted-foreground text-sm mb-6">{error || "Este análisis no existe o fue eliminado."}</p>
-                    <Link to="/dashboard" className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground inline-block" style={{ color: "var(--primary-foreground)" }}>
+                    <h2 className="text-xl font-bold text-foreground mb-2 font-display">Reporte No Encontrado</h2>
+                    <p className="text-muted-foreground text-[15px] mb-6">{error || "Este análisis no existe o fue eliminado."}</p>
+                    <Link to="/dashboard" className="bg-primary px-5 py-2.5 text-[15px] font-medium text-white inline-block hover:bg-primary-dark transition-colors" style={{ borderRadius: 'var(--radius-sm)' }}>
                         Volver al Panel
                     </Link>
                 </div>
@@ -146,11 +146,11 @@ export default function Report() {
     if (analysis.status === "failed") {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center">
-                <div className="text-center bg-card border border-border rounded-2xl p-10">
+                <div className="text-center bg-card border border-border p-10" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow)' }}>
                     <AlertCircle size={48} className="mx-auto text-danger mb-4" />
-                    <h2 className="text-xl font-bold text-foreground mb-2">Análisis Fallido</h2>
-                    <p className="text-muted-foreground text-sm mb-6">Ocurrió un problema al procesar el análisis. Por favor, inténtalo de nuevo más tarde.</p>
-                    <Link to="/analyze" className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground inline-block" style={{ color: "var(--primary-foreground)" }}>
+                    <h2 className="text-xl font-bold text-foreground mb-2 font-display">Análisis Fallido</h2>
+                    <p className="text-muted-foreground text-[15px] mb-6">Ocurrió un problema al procesar el análisis. Por favor, inténtalo de nuevo más tarde.</p>
+                    <Link to="/analyze" className="bg-primary px-5 py-2.5 text-[15px] font-medium text-white inline-block hover:bg-primary-dark transition-colors" style={{ borderRadius: 'var(--radius-sm)' }}>
                         Reintentar
                     </Link>
                 </div>
@@ -182,7 +182,7 @@ export default function Report() {
                     </Link>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                         <div className="flex-1 min-w-0">
-                            <h1 className="text-2xl font-medium text-foreground truncate">{getHostname(analysis.url)}</h1>
+                            <h1 className="text-2xl font-semibold text-foreground truncate font-display" style={{ letterSpacing: '-0.015em' }}>{getHostname(analysis.url)}</h1>
                             <div className="flex items-center gap-3 mt-1">
                                 <a href={analysis.url} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary truncate flex items-center gap-1 transition-colors">
                                     {analysis.url}
@@ -197,7 +197,7 @@ export default function Report() {
                 </div>
 
                 {/* Score Hero */}
-                <div className="bg-card border border-border rounded-2xl p-6 sm:p-8 mb-6" style={{ animationDelay: "100ms" }}>
+                <div className="bg-card border border-border p-6 sm:p-8 mb-6" style={{ animationDelay: "100ms", borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-sm)' }}>
                     <div className="flex flex-col md:flex-row items-center gap-8">
                         {/* Overall Score */}
                         <ScoreGauge score={analysis.overallScore} size={160} strokeWidth={12} label="Puntuación General" />
@@ -211,28 +211,28 @@ export default function Report() {
                                     { label: "Accesibilidad", value: analysis.categories?.accessibility || 0, icon: <Globe size={18} /> },
                                     { label: "Buenas Prácticas", value: analysis.categories?.bestPractices || 0, icon: <Tag size={18} /> },
                                 ].map((cat) => (
-                                    <div key={cat.label} className={`rounded-xl p-4 border text-center ${getScoreBgClass(cat.value)}`}>
+                                    <div key={cat.label} className={`p-4 border text-center ${getScoreBgClass(cat.value)}`} style={{ borderRadius: 'var(--radius-md)' }}>
                                         <div className="flex items-center justify-center gap-1.5 mb-2 text-muted-foreground/80">
                                             {cat.icon}
                                             <span className="text-xs font-medium">{cat.label}</span>
                                         </div>
-                                        <p className={`text-2xl font-bold ${getScoreClass(cat.value)}`}>{cat.value}</p>
+                                        <p className={`text-2xl font-bold font-display ${getScoreClass(cat.value)}`}>{cat.value}</p>
                                     </div>
                                 ))}
                             </div>
 
                             {/* Quick Stats */}
                             <div className="grid grid-cols-3 gap-3 mt-4">
-                                <div className="bg-muted/30 border border-border rounded-xl p-3 text-center">
-                                    <p className="text-lg font-bold text-primary">{analysis.loadTime}ms</p>
+                                <div className="bg-muted/30 border border-border p-3 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                    <p className="text-lg font-bold text-primary font-display">{analysis.loadTime}ms</p>
                                     <p className="text-[10px] text-muted-foreground">Tiempo de Carga</p>
                                 </div>
-                                <div className="bg-muted/30 border border-border rounded-xl p-3 text-center">
-                                    <p className="text-lg font-bold text-secondary">{Math.round(analysis.pageSize / 1024)}KB</p>
+                                <div className="bg-muted/30 border border-border p-3 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                    <p className="text-lg font-bold font-display" style={{ color: '#00C7BE' }}>{Math.round(analysis.pageSize / 1024)}KB</p>
                                     <p className="text-[10px] text-muted-foreground">Tamaño de Página</p>
                                 </div>
-                                <div className="bg-muted/30 border border-border rounded-xl p-3 text-center">
-                                    <p className="text-lg font-bold text-accent">{analysis.wordCount.toLocaleString()}</p>
+                                <div className="bg-muted/30 border border-border p-3 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                    <p className="text-lg font-bold text-primary font-display">{analysis.wordCount.toLocaleString()}</p>
                                     <p className="text-[10px] text-muted-foreground">Palabras</p>
                                 </div>
                             </div>
@@ -246,8 +246,7 @@ export default function Report() {
                         <button
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
-                            className={`px-5 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeTab === tab.id ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-muted/50"}`}
-                            style={activeTab === tab.id ? { color: "var(--primary-foreground)" } : {}}
+                            className={`px-5 py-2.5 rounded-full text-[15px] font-medium transition-all whitespace-nowrap ${activeTab === tab.id ? "bg-primary text-white" : "bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-muted/50"}`}
                         >
                             {tab.label}
                             {tab.id === "issues" && analysis.issues.length > 0 && <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] bg-danger/20 text-danger">{analysis.issues.length}</span>}
@@ -260,23 +259,23 @@ export default function Report() {
                     {activeTab === "overview" && (
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             {/* Issues Summary */}
-                            <div className="bg-card border border-border rounded-2xl p-6">
+                            <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
                                 <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                                     <AlertCircle size={20} className="text-danger" />
                                     Resumen de Problemas
                                 </h3>
                                 <div className="grid grid-cols-3 gap-3">
-                                    <div className="severity-critical rounded-xl p-4 text-center">
-                                        <p className="text-2xl font-bold">{criticalCount}</p>
-                                        <p className="text-xs mt-1">Críticos</p>
+                                    <div className="severity-critical p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                        <p className="text-2xl font-bold font-display">{criticalCount}</p>
+                                        <p className="text-[12px] mt-1">Críticos</p>
                                     </div>
-                                    <div className="severity-warning rounded-xl p-4 text-center">
-                                        <p className="text-2xl font-bold">{warningCount}</p>
-                                        <p className="text-xs mt-1">Advertencias</p>
+                                    <div className="severity-warning p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                        <p className="text-2xl font-bold font-display">{warningCount}</p>
+                                        <p className="text-[12px] mt-1">Advertencias</p>
                                     </div>
-                                    <div className="severity-info rounded-xl p-4 text-center">
-                                        <p className="text-2xl font-bold">{infoCount}</p>
-                                        <p className="text-xs mt-1">Informativos</p>
+                                    <div className="severity-info p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                        <p className="text-2xl font-bold font-display">{infoCount}</p>
+                                        <p className="text-[12px] mt-1">Informativos</p>
                                     </div>
                                 </div>
 
@@ -296,30 +295,30 @@ export default function Report() {
 
                             {/* Links & Images */}
                             <div className="space-y-6">
-                                <div className="bg-card border border-border rounded-2xl p-6">
+                                <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
                                     <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                                         <Link2 size={20} className="text-primary" />
                                         Análisis de Enlaces
                                     </h3>
                                     <div className="grid grid-cols-3 gap-3">
-                                        <div className="glass rounded-xl p-4 text-center">
-                                            <p className="text-2xl font-bold text-primary">{analysis.links.internal}</p>
-                                            <p className="text-xs text-muted-foreground">Internos</p>
+                                        <div className="glass p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                            <p className="text-2xl font-bold text-primary font-display">{analysis.links.internal}</p>
+                                            <p className="text-[12px] text-muted-foreground">Internos</p>
                                         </div>
-                                        <div className="glass rounded-xl p-4 text-center">
-                                            <p className="text-2xl font-bold text-secondary">{analysis.links.external}</p>
+                                        <div className="glass p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                            <p className="text-2xl font-bold font-display" style={{ color: '#00C7BE' }}>{analysis.links.external}</p>
                                             <p className="text-xs text-muted-foreground">Externos</p>
                                         </div>
-                                        <div className="glass rounded-xl p-4 text-center">
-                                            <p className="text-2xl font-bold text-accent">{analysis.links.total}</p>
-                                            <p className="text-xs text-muted-foreground">Total</p>
+                                        <div className="glass p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                            <p className="text-2xl font-bold text-primary font-display">{analysis.links.total}</p>
+                                            <p className="text-[12px] text-muted-foreground">Total</p>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="bg-card border border-border rounded-2xl p-6">
+                                <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
                                     <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                                        <Image size={20} className="text-accent" />
+                                        <Image size={20} className="text-primary" />
                                         Auditoría de Imágenes
                                     </h3>
                                     <div className="grid grid-cols-3 gap-3">
@@ -340,9 +339,9 @@ export default function Report() {
                             </div>
 
                             {/* Headings */}
-                            <div className="bg-card border border-border rounded-2xl p-6">
+                            <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
                                 <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                                    <Heading size={20} className="text-secondary" />
+                                    <Heading size={20} className="text-primary" />
                                     Estructura de Encabezados
                                 </h3>
                                 <div className="space-y-2">
@@ -373,7 +372,7 @@ export default function Report() {
                             </div>
 
                             {/* Keywords */}
-                            <div className="bg-card border border-border rounded-2xl p-6">
+                            <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
                                 <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                                     <Type size={20} className="text-warning" />
                                     Palabras Clave Principales
@@ -400,7 +399,7 @@ export default function Report() {
                     )}
 
                     {activeTab === "meta" && (
-                        <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
+                        <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-sm)' }}>
                             <h3 className="text-lg font-semibold text-foreground mb-6 flex items-center gap-2">
                                 <FileText size={20} className="text-primary" />
                                 Análisis de Etiquetas Meta
@@ -418,7 +417,7 @@ export default function Report() {
                                     { label: "Imagen OG", value: analysis.metaData?.ogImage || "" },
                                     { label: "Tarjeta de Twitter", value: analysis.metaData?.twitterCard || "" },
                                 ].map((meta) => (
-                                    <div key={meta.label} className="bg-muted/50 border border-border rounded-xl p-4">
+                                    <div key={meta.label} className="bg-muted/50 border border-border p-4" style={{ borderRadius: 'var(--radius-md)' }}>
                                         <div className="flex items-center justify-between mb-1">
                                             <span className="text-sm font-medium text-foreground">{meta.label}</span>
                                             <div className="flex items-center gap-2">
@@ -436,7 +435,7 @@ export default function Report() {
 
                     {activeTab === "content" && (
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            <div className="bg-card border border-border rounded-2xl p-6">
+                            <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
                                 <h3 className="text-lg font-semibold text-foreground mb-4">Estadísticas de Contenido</h3>
                                 <div className="space-y-4">
                                     <div className="flex justify-between items-center p-3 bg-muted/50 border border-border rounded-xl">
@@ -466,7 +465,7 @@ export default function Report() {
                                 </div>
                             </div>
 
-                            <div className="bg-card border border-border rounded-2xl p-6">
+                            <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
                                 <h3 className="text-lg font-semibold text-foreground mb-4">Jerarquía de Encabezados</h3>
                                 <div className="space-y-2">
                                     {["h1", "h2", "h3", "h4", "h5", "h6"].map((tag, i) => {
@@ -504,7 +503,7 @@ export default function Report() {
                                     </div>
                                 </>
                             ) : (
-                                <div className="bg-card border border-border rounded-2xl p-12 text-center">
+                                <div className="bg-card border border-border p-12 text-center" style={{ borderRadius: 'var(--radius-lg)' }}>
                                     <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4">
                                         <AlertCircle size={32} className="text-success" />
                                     </div>

@@ -26,20 +26,20 @@ export default function Navbar() {
     ];
 
     return (
-        <nav className="fixed top-0 w-full bg-background/70 backdrop-blur-lg z-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6">
-                <div className="flex items-center justify-between h-16">
+        <nav className="fixed top-0 w-full z-50 border-b border-border" style={{ background: 'var(--nav-bg)', backdropFilter: 'saturate(180%) blur(20px)', WebkitBackdropFilter: 'saturate(180%) blur(20px)' }}>
+            <div className="max-w-[1100px] mx-auto px-4 sm:px-8">
+                <div className="flex items-center justify-between h-[52px]">
                     {/* Logo */}
                     <Link to="/" className="flex items-center gap-2 group">
-                        <ChartNoAxesColumnIcon />
-                        <span className="text-xl tracking-tight text-foreground font-semibold">Rankora</span>
+                        <ChartNoAxesColumnIcon size={20} />
+                        <span className="text-[15px] tracking-tight text-foreground font-semibold font-display">Rankora</span>
                     </Link>
 
                     {/* Desktop nav */}
                     {user && (
                         <div className="hidden md:flex items-center gap-1">
                             {navLinks.map((link) => (
-                                <Link key={link.path} to={link.path} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-all ${isActive(link.path) ? "bg-accent/5 text-accent font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted/80"}`}>
+                                <Link key={link.path} to={link.path} className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-[13px] transition-all ${isActive(link.path) ? "bg-primary/10 text-primary font-medium" : "text-foreground/80 hover:text-foreground"}`}>
                                     {link.icon}
                                     {link.label}
                                 </Link>
@@ -49,30 +49,37 @@ export default function Navbar() {
 
                     {/* Right side */}
                     <div className="hidden md:flex items-center gap-3">
-                        <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-full transition-colors flex items-center justify-center" aria-label="Cambiar tema">
-                            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-                        </button>
+                        {/* Theme segmented control */}
+                        <div className="relative flex items-center rounded-full p-[2px] h-[30px] w-[80px]" style={{ background: 'var(--surface-2)' }}>
+                            <div className="absolute top-[2px] h-[calc(100%-4px)] w-[calc(50%-2px)] rounded-full bg-background transition-transform duration-300" style={{ left: '2px', transform: theme === 'dark' ? 'translateX(100%)' : 'translateX(0)', boxShadow: '0 1px 3px rgba(0,0,0,0.15)' }} />
+                            <button onClick={() => setTheme("light")} className="flex-1 relative z-10 flex items-center justify-center" aria-label="Modo claro">
+                                <Sun size={13} className={theme === 'light' ? 'text-foreground' : 'text-muted-foreground'} />
+                            </button>
+                            <button onClick={() => setTheme("dark")} className="flex-1 relative z-10 flex items-center justify-center" aria-label="Modo oscuro">
+                                <Moon size={13} className={theme === 'dark' ? 'text-foreground' : 'text-muted-foreground'} />
+                            </button>
+                        </div>
 
                         {user ? (
                             <>
-                                <div className="flex items-center gap-2 px-2 py-1.5 rounded-full border border-border bg-card text-sm">
-                                    <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-xs font-bold text-white">
+                                <div className="flex items-center gap-2 px-2 py-1 rounded-full border border-border bg-card text-[13px]">
+                                    <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-[10px] font-bold text-white">
                                         {user.name.charAt(0).toUpperCase()}
                                     </div>
                                     <span className="text-foreground font-medium">{user.name}</span>
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase bg-accent/10 border border-accent/15 text-accent">{user.plan}</span>
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase bg-primary/10 border border-primary/15 text-primary">{user.plan}</span>
                                 </div>
-                                <button onClick={handleLogout} className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
-                                    <LogOut size={16} />
-                                    Cerrar Sesión
+                                <button onClick={handleLogout} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+                                    <LogOut size={14} />
+                                    Salir
                                 </button>
                             </>
                         ) : (
                             <>
-                                <Link to="/login" className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                                <Link to="/login" className="px-4 py-1.5 text-[13px] font-medium text-foreground/80 hover:text-foreground transition-colors">
                                     Iniciar Sesión
                                 </Link>
-                                <Link to="/register" className="px-5 py-2 rounded-full bg-primary text-white text-sm hover:opacity-90 transition-opacity">
+                                <Link to="/register" className="px-5 py-[9px] rounded-full bg-primary text-white text-[13px] font-medium hover:bg-primary-dark transition-colors">
                                     Comenzar Gratis
                                 </Link>
                             </>
@@ -81,7 +88,7 @@ export default function Navbar() {
 
                     {/* Mobile toggle container */}
                     <div className="flex items-center gap-2 md:hidden">
-                        <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-full transition-colors">
+                        <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="p-2 text-muted-foreground hover:text-foreground rounded-full transition-colors">
                             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
                         </button>
                         <button className="text-muted-foreground hover:text-foreground p-2" onClick={() => setMobileOpen(!mobileOpen)}>
@@ -97,7 +104,7 @@ export default function Navbar() {
                     <div className="px-4 py-3 space-y-1">
                         {user ? (
                             <>
-                                <div className="flex items-center gap-3 px-3 py-3 mb-2 bg-muted rounded-lg">
+                                <div className="flex items-center gap-3 px-3 py-3 mb-2 rounded-[var(--radius-md)]" style={{ background: 'var(--surface-2)' }}>
                                     <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-sm font-bold text-white">
                                         {user.name.charAt(0).toUpperCase()}
                                     </div>
@@ -112,7 +119,7 @@ export default function Navbar() {
                                             key={link.path}
                                             to={link.path}
                                             onClick={() => setMobileOpen(false)}
-                                            className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all ${isActive(link.path) ? "bg-accent/10 text-accent" : "text-muted-foreground hover:text-foreground hover:bg-muted"}`}
+                                            className={`flex items-center gap-3 px-3 py-3 rounded-[var(--radius-sm)] text-sm font-medium transition-all ${isActive(link.path) ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted"}`}
                                         >
                                             {link.icon}
                                             {link.label}
@@ -124,7 +131,7 @@ export default function Navbar() {
                                         handleLogout();
                                         setMobileOpen(false);
                                     }}
-                                    className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-danger hover:bg-danger/10 w-full mt-2"
+                                    className="flex items-center gap-3 px-3 py-3 rounded-[var(--radius-sm)] text-sm text-danger hover:bg-danger/10 w-full mt-2"
                                 >
                                     <LogOut size={18} />
                                     Cerrar Sesión
@@ -132,10 +139,10 @@ export default function Navbar() {
                             </>
                         ) : (
                             <div className="py-2 space-y-2">
-                                <Link to="/login" onClick={() => setMobileOpen(false)} className="block px-3 py-3 text-sm font-medium text-foreground text-center rounded-lg hover:bg-muted">
+                                <Link to="/login" onClick={() => setMobileOpen(false)} className="block px-3 py-3 text-sm font-medium text-foreground text-center rounded-[var(--radius-sm)] hover:bg-muted">
                                     Iniciar Sesión
                                 </Link>
-                                <Link to="/register" onClick={() => setMobileOpen(false)} className="block px-3 py-3 text-sm font-semibold text-center rounded-lg bg-primary text-white">
+                                <Link to="/register" onClick={() => setMobileOpen(false)} className="block px-3 py-3 text-sm font-semibold text-center rounded-full bg-primary text-white">
                                     Comenzar Gratis
                                 </Link>
                             </div>

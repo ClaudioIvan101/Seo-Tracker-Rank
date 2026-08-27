@@ -12,9 +12,9 @@ export default function ScoreGauge({ score, size = 140, strokeWidth = 10, label 
     const offset = circumference - progress;
 
     const getColor = (s: number) => {
-        if (s >= 80) return "#10b981";
-        if (s >= 50) return "#f59e0b";
-        return "#ef4444";
+        if (s >= 80) return "#34C759"; // sys-green
+        if (s >= 50) return "#FF9500"; // sys-orange
+        return "#FF375F"; // sys-pink
     };
 
     const color = getColor(score);
@@ -37,18 +37,18 @@ export default function ScoreGauge({ score, size = 140, strokeWidth = 10, label 
                         style={{
                             strokeDasharray: circumference,
                             strokeDashoffset: offset,
-                            transition: "stroke-dashoffset 1.5s ease-in-out, stroke 1.5s ease-in-out",
+                            transition: "stroke-dashoffset 1.4s cubic-bezier(.28,.11,.32,1), stroke 1.4s cubic-bezier(.28,.11,.32,1)",
                         }}
                     />
                 </svg>
                 {/* Score text */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="font-medium" style={{ fontSize: size * 0.28, color }}>
+                    <span className="font-display font-semibold" style={{ fontSize: size * 0.28, color }}>
                         {score}
                     </span>
                 </div>
             </div>
-            {label && <span className="text-sm font-medium text-muted-foreground">{label}</span>}
+            {label && <span className="text-[13px] font-medium text-muted-foreground">{label}</span>}
         </div>
     );
 }

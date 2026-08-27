@@ -100,18 +100,18 @@ export default function History() {
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                     <div>
-                        <h1 className="text-2xl sm:text-3xl font-medium text-foreground">
+                        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-foreground" style={{ letterSpacing: '-0.015em' }}>
                             Historial de <span className="gradient-text">Análisis</span>
                         </h1>
-                        <p className="text-muted-foreground text-sm mt-1">Consulta y gestiona todas tus auditorías SEO anteriores.</p>
+                        <p className="text-muted-foreground text-[15px] mt-1">Consulta y gestiona todas tus auditorías SEO anteriores.</p>
                     </div>
-                    <Link to="/analyze" className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity self-start" style={{ color: "var(--primary-foreground)" }}>
+                    <Link to="/analyze" className="bg-primary px-5 py-2.5 text-[15px] font-medium text-white hover:bg-primary-dark transition-colors self-start" style={{ borderRadius: 'var(--radius-sm)' }}>
                         Nuevo Análisis
                     </Link>
                 </div>
 
                 {error && (
-                    <div className="mb-6 px-4 py-3 rounded-xl severity-critical text-sm flex items-center gap-2">
+                    <div className="mb-6 px-4 py-3 severity-critical text-[15px] flex items-center gap-2" style={{ borderRadius: 'var(--radius-md)' }}>
                         <AlertCircle size={18} className="shrink-0" />
                         {error}
                     </div>
@@ -119,15 +119,15 @@ export default function History() {
 
                 {/* Filters Row */}
                 <div className="mb-6 flex flex-col md:flex-row gap-3" style={{ animationDelay: "100ms" }}>
-                    <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2 flex-1">
+                    <div className="glass px-4 py-2.5 flex items-center gap-2 flex-1" style={{ borderRadius: 'var(--radius-md)' }}>
                         <Search size={18} className="text-muted-foreground" />
-                        <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Buscar por URL..." className="bg-transparent text-sm text-foreground placeholder-muted-foreground outline-none flex-1" id="history-search-input" />
+                        <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Buscar por URL..." className="bg-transparent text-[15px] text-foreground placeholder-muted-foreground outline-none flex-1" id="history-search-input" />
                     </div>
 
                     <div className="flex gap-3">
-                        <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2">
+                        <div className="glass px-4 py-2.5 flex items-center gap-2" style={{ borderRadius: 'var(--radius-md)' }}>
                             <Filter size={16} className="text-muted-foreground" />
-                            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-transparent text-sm text-foreground outline-none appearance-none pr-4 cursor-pointer">
+                            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-transparent text-[15px] text-foreground outline-none appearance-none pr-4 cursor-pointer">
                                 <option value="all" className="bg-background">
                                     Todos los Estados
                                 </option>
@@ -142,9 +142,9 @@ export default function History() {
                                 </option>
                             </select>
                         </div>
-                        <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2">
+                        <div className="glass px-4 py-2.5 flex items-center gap-2" style={{ borderRadius: 'var(--radius-md)' }}>
                             <ArrowUpDown size={16} className="text-muted-foreground" />
-                            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="bg-transparent text-sm text-foreground outline-none appearance-none pr-4 cursor-pointer">
+                            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="bg-transparent text-[15px] text-foreground outline-none appearance-none pr-4 cursor-pointer">
                                 <option value="newest" className="bg-background">
                                     Más recientes
                                 </option>
@@ -168,25 +168,25 @@ export default function History() {
                         <div className="size-7 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                     </div>
                 ) : processedData.length === 0 ? (
-                    <div className="glass rounded-2xl p-12 text-center">
+                    <div className="glass p-12 text-center">
                         <Search size={48} className="mx-auto text-muted-foreground mb-4 opacity-50" />
                         <h3 className="text-lg font-semibold text-foreground mb-2">{searchQuery ? "No se encontraron análisis" : "Aún no hay análisis"}</h3>
-                        <p className="text-sm text-muted-foreground">{searchQuery ? "Intenta con otro término de búsqueda." : "Realiza tu primera auditoría SEO para verla aquí."}</p>
+                        <p className="text-[15px] text-muted-foreground">{searchQuery ? "Intenta con otro término de búsqueda." : "Realiza tu primera auditoría SEO para verla aquí."}</p>
                     </div>
                 ) : (
                     <div className="space-y-3" style={{ animationDelay: "200ms" }}>
                         {processedData.map((a) => (
-                            <div key={a._id} className="glass rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4 hover:bg-muted/50 transition-all group">
+                            <div key={a._id} className="bg-card border border-border p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4 hover:bg-muted/50 transition-all group" style={{ borderRadius: 'var(--radius-md)' }}>
                                 {/* Score */}
                                 <div className="shrink-0">
                                     {a.status === "completed" ? (
                                         <ScoreGauge score={a.overallScore} size={52} strokeWidth={4} />
                                     ) : a.status === "processing" ? (
-                                        <div className="w-[52px] h-[52px] rounded-full glass flex items-center justify-center">
+                                        <div className="w-[52px] h-[52px] rounded-full bg-card border border-border flex items-center justify-center">
                                             <Loader2 size={20} className="text-primary animate-spin" />
                                         </div>
                                     ) : (
-                                        <div className="w-[52px] h-[52px] rounded-full glass flex items-center justify-center">
+                                        <div className="w-[52px] h-[52px] rounded-full bg-card border border-border flex items-center justify-center">
                                             <AlertCircle size={20} className="text-danger" />
                                         </div>
                                     )}
@@ -194,7 +194,7 @@ export default function History() {
 
                                 {/* URL + Meta */}
                                 <div className="flex-1 min-w-0">
-                                    <Link to={`/report/${a._id}`} className="text-sm font-medium text-foreground hover:text-primary transition-colors truncate block">
+                                    <Link to={`/report/${a._id}`} className="text-[15px] font-medium text-foreground hover:text-primary transition-colors truncate block">
                                         {(() => {
                                             try {
                                                 return new URL(a.url.startsWith("http") ? a.url : `https://${a.url}`).hostname;
@@ -203,13 +203,13 @@ export default function History() {
                                             }
                                         })()}
                                     </Link>
-                                    <p className="text-xs text-muted-foreground truncate mt-0.5">{a.url}</p>
+                                    <p className="text-[13px] text-muted-foreground truncate mt-0.5">{a.url}</p>
                                     <div className="flex items-center gap-3 mt-1.5">
-                                        <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                        <span className="text-[12px] text-muted-foreground flex items-center gap-1">
                                             <Clock size={12} />
                                             {new Date(a.createdAt).toLocaleDateString()}
                                         </span>
-                                        <span className={`text-xs px-2 py-0.5 rounded-full ${a.status === "completed" ? "bg-success/10 text-success" : a.status === "processing" ? "bg-primary/10 text-primary" : "bg-danger/10 text-danger"}`}>
+                                        <span className={`text-[12px] px-2 py-0.5 rounded-full ${a.status === "completed" ? "bg-success/10 text-success" : a.status === "processing" ? "bg-primary/10 text-primary" : "bg-danger/10 text-danger"}`}>
                                             {a.status === "completed" ? "Completado" : a.status === "processing" ? "En proceso" : "Fallido"}
                                         </span>
                                     </div>
@@ -225,7 +225,7 @@ export default function History() {
                                             { label: "BP", value: a.categories?.bestPractices || 0 },
                                         ].map((c) => (
                                             <div key={c.label} className="text-center w-12">
-                                                <p className={`text-sm font-bold ${getScoreClass(c.value)}`}>{c.value}</p>
+                                                <p className={`text-[15px] font-bold ${getScoreClass(c.value)}`}>{c.value}</p>
                                                 <p className="text-[10px] text-muted-foreground">{c.label}</p>
                                             </div>
                                         ))}
@@ -234,10 +234,10 @@ export default function History() {
 
                                 {/* Actions */}
                                 <div className="flex items-center gap-2 shrink-0">
-                                    <Link to={`/report/${a._id}`} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary transition-all" title="Ver Reporte">
+                                    <Link to={`/report/${a._id}`} className="p-2 rounded-[var(--radius-sm)] hover:bg-muted text-muted-foreground hover:text-primary transition-all" title="Ver Reporte">
                                         <ExternalLink size={16} />
                                     </Link>
-                                    <button onClick={() => handleDelete(a._id)} disabled={deleting === a._id} className="p-2 rounded-lg hover:bg-danger/10 text-muted-foreground hover:text-danger transition-all disabled:opacity-50" title="Eliminar">
+                                    <button onClick={() => handleDelete(a._id)} disabled={deleting === a._id} className="p-2 rounded-[var(--radius-sm)] hover:bg-danger/10 text-muted-foreground hover:text-danger transition-all disabled:opacity-50" title="Eliminar">
                                         {deleting === a._id ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
                                     </button>
                                 </div>
@@ -249,13 +249,13 @@ export default function History() {
                 {/* Pagination */}
                 {totalPages > 1 && (
                     <div className="flex items-center justify-center gap-2 mt-8">
-                        <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="px-4 py-2 rounded-xl glass text-sm text-foreground disabled:opacity-30 hover:bg-muted/50 transition-all">
+                        <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="px-4 py-2 glass text-[15px] text-foreground disabled:opacity-30 hover:bg-muted/50 transition-all" style={{ borderRadius: 'var(--radius-sm)' }}>
                             Anterior
                         </button>
-                        <span className="px-4 py-2 text-sm text-muted-foreground">
+                        <span className="px-4 py-2 text-[15px] text-muted-foreground">
                             Página {page} de {totalPages}
                         </span>
-                        <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="px-4 py-2 rounded-xl glass text-sm text-foreground disabled:opacity-30 hover:bg-muted/50 transition-all">
+                        <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="px-4 py-2 glass text-[15px] text-foreground disabled:opacity-30 hover:bg-muted/50 transition-all" style={{ borderRadius: 'var(--radius-sm)' }}>
                             Siguiente
                         </button>
                     </div>

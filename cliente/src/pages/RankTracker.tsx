@@ -152,14 +152,14 @@ export default function RankTracker() {
 
     const getPositionBadge = (pos: number | null) => {
         if (pos === null) return { text: "Sin ranking", class: "text-muted-foreground bg-muted/50" };
-        if (pos <= 3) return { text: `#${pos}`, class: "text-emerald-400 bg-emerald-500/15 border border-emerald-500/30" };
+        if (pos <= 3) return { text: `#${pos}`, class: "text-success bg-success/15 border border-success/30" };
         if (pos <= 10) return { text: `#${pos}`, class: "text-primary bg-primary/15 border border-primary/30" };
-        if (pos <= 20) return { text: `#${pos}`, class: "text-accent bg-accent/15 border border-accent/30" };
+        if (pos <= 20) return { text: `#${pos}`, class: "text-warning bg-warning/15 border border-warning/30" };
         return { text: `#${pos}`, class: "text-danger bg-danger/15 border border-danger/30" };
     };
 
     const getChangeIndicator = (change: number) => {
-        if (change > 0) return { icon: <TrendingUp size={14} />, text: `+${change}`, class: "text-emerald-500" };
+        if (change > 0) return { icon: <TrendingUp size={14} />, text: `+${change}`, class: "text-success" };
         if (change < 0) return { icon: <TrendingDown size={14} />, text: `${change}`, class: "text-danger" };
         return { icon: <Minus size={14} />, text: "0", class: "text-muted-foreground" };
     };
@@ -201,12 +201,12 @@ export default function RankTracker() {
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                     <div>
-                        <h1 className="text-2xl sm:text-3xl font-medium text-foreground">
+                        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-foreground" style={{ letterSpacing: '-0.015em' }}>
                             Rastreador de <span className="gradient-text">Posiciones SEO</span>
                         </h1>
-                        <p className="text-muted-foreground text-sm mt-1">Monitorea las posiciones de tus palabras clave en Google — actualizado diariamente.</p>
+                        <p className="text-muted-foreground text-[15px] mt-1">Monitorea las posiciones de tus palabras clave en Google — actualizado diariamente.</p>
                     </div>
-                    <button onClick={() => setShowAddModal(true)} className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity flex items-center gap-2 self-start" id="add-keyword-btn" style={{ color: "var(--primary-foreground)" }}>
+                    <button onClick={() => setShowAddModal(true)} className="bg-primary px-5 py-2.5 text-[15px] font-medium text-white hover:bg-primary-dark transition-colors flex items-center gap-2 self-start" id="add-keyword-btn" style={{ borderRadius: 'var(--radius-sm)' }}>
                         <Plus size={18} />
                         Rastrear Palabra Clave
                     </button>
@@ -214,15 +214,15 @@ export default function RankTracker() {
 
                 {/* Filters Row */}
                 <div className="mb-6 flex flex-col md:flex-row gap-3" style={{ animationDelay: "100ms" }}>
-                    <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2 flex-1">
+                    <div className="glass px-4 py-2.5 flex items-center gap-2 flex-1" style={{ borderRadius: 'var(--radius-md)' }}>
                         <Search size={18} className="text-muted-foreground" />
-                        <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Buscar palabras clave o dominios..." className="bg-transparent text-sm text-foreground placeholder-muted-foreground outline-none flex-1" id="rank-search-input" />
+                        <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Buscar palabras clave o dominios..." className="bg-transparent text-[15px] text-foreground placeholder-muted-foreground outline-none flex-1" id="rank-search-input" />
                     </div>
 
                     <div className="flex gap-3">
-                        <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2">
+                        <div className="glass px-4 py-2.5 flex items-center gap-2" style={{ borderRadius: 'var(--radius-md)' }}>
                             <Filter size={16} className="text-muted-foreground" />
-                            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-transparent text-sm text-foreground outline-none appearance-none pr-4 cursor-pointer">
+                            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-transparent text-[15px] text-foreground outline-none appearance-none pr-4 cursor-pointer">
                                 <option value="all" className="bg-background">
                                     Todos los Estados
                                 </option>
@@ -234,9 +234,9 @@ export default function RankTracker() {
                                 </option>
                             </select>
                         </div>
-                        <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2">
+                        <div className="glass px-4 py-2.5 flex items-center gap-2" style={{ borderRadius: 'var(--radius-md)' }}>
                             <ArrowUpDown size={16} className="text-muted-foreground" />
-                            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="bg-transparent text-sm text-foreground outline-none appearance-none pr-4 cursor-pointer">
+                            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="bg-transparent text-[15px] text-foreground outline-none appearance-none pr-4 cursor-pointer">
                                 <option value="newest" className="bg-background">
                                     Más recientes
                                 </option>
@@ -260,11 +260,11 @@ export default function RankTracker() {
                         <div className="size-7 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                     </div>
                 ) : processedData.length === 0 ? (
-                    <div className="glass rounded-2xl p-12 text-center">
+                    <div className="glass p-12 text-center">
                         <Target size={48} className="mx-auto text-muted-foreground mb-4 opacity-50" />
                         <h3 className="text-lg font-semibold text-foreground mb-2">Aún no hay palabras clave rastreadas</h3>
-                        <p className="text-sm text-muted-foreground mb-6">Agrega tu primera palabra clave y URL para comenzar a monitorear tus posiciones en Google.</p>
-                        <button onClick={() => setShowAddModal(true)} className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity" style={{ color: "var(--primary-foreground)" }}>
+                        <p className="text-[15px] text-muted-foreground mb-6">Agrega tu primera palabra clave y URL para comenzar a monitorear tus posiciones en Google.</p>
+                        <button onClick={() => setShowAddModal(true)} className="bg-primary px-5 py-2.5 text-[15px] font-medium text-white hover:bg-primary-dark transition-colors" style={{ borderRadius: 'var(--radius-sm)' }}>
                             Rastrear Tu Primera Palabra Clave
                         </button>
                     </div>
@@ -275,20 +275,20 @@ export default function RankTracker() {
                             const change = getChangeIndicator(kw.positionChange);
 
                             return (
-                                <div key={kw._id} className={`glass rounded-xl p-5 hover:bg-muted/50 transition-all ${!kw.active ? "opacity-50" : ""}`}>
+                                <div key={kw._id} className={`bg-card border border-border p-5 hover:bg-muted/50 transition-all ${!kw.active ? "opacity-50" : ""}`} style={{ borderRadius: 'var(--radius-md)' }}>
                                     <div className="flex flex-col lg:flex-row lg:items-center gap-4">
                                         {/* Rank badge */}
                                         <div className="flex items-center gap-4 lg:w-32 shrink-0">
                                             {kw.status === "checking" ? (
-                                                <div className="w-16 h-16 rounded-xl glass flex items-center justify-center">
+                                                <div className="w-16 h-16 bg-card border border-border flex items-center justify-center" style={{ borderRadius: 'var(--radius-sm)' }}>
                                                     <Loader2 size={24} className="text-primary animate-spin" />
                                                 </div>
                                             ) : (
-                                                <div className={`w-16 h-16 rounded-xl flex items-center justify-center text-lg font-bold ${posBadge.class}`}>{kw.currentPosition ? `#${kw.currentPosition}` : "—"}</div>
+                                                <div className={`w-16 h-16 flex items-center justify-center text-lg font-bold ${posBadge.class}`} style={{ borderRadius: 'var(--radius-sm)' }}>{kw.currentPosition ? `#${kw.currentPosition}` : "—"}</div>
                                             )}
                                             {kw.status === "completed" && kw.currentPosition && (
                                                 <div className="text-center mt-1">
-                                                    <div className={`flex items-center justify-center gap-1 text-sm font-medium ${change.class}`}>
+                                                    <div className={`flex items-center justify-center gap-1 text-[15px] font-medium ${change.class}`}>
                                                         {change.icon}
                                                         {change.text}
                                                     </div>
@@ -298,16 +298,16 @@ export default function RankTracker() {
                                         </div>
 
                                         <div className="flex-1 min-w-0">
-                                            <Link to={`/rank/${kw._id}`} className="text-base font-semibold text-foreground hover:text-primary transition-colors block truncate">
+                                            <Link to={`/rank/${kw._id}`} className="text-[17px] font-semibold text-foreground hover:text-primary transition-colors block truncate">
                                                 "{kw.keyword}"
                                             </Link>
                                             <div className="flex items-center gap-2 mt-1">
                                                 <Globe size={12} className="text-muted-foreground" />
-                                                <span className="text-sm text-muted-foreground truncate">{kw.domain}</span>
-                                                {kw.currentPage && <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Página {kw.currentPage}</span>}
+                                                <span className="text-[15px] text-muted-foreground truncate">{kw.domain}</span>
+                                                {kw.currentPage && <span className="text-[12px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Página {kw.currentPage}</span>}
                                             </div>
                                             {kw.lastChecked && (
-                                                <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
+                                                <div className="flex items-center gap-1 mt-1 text-[12px] text-muted-foreground">
                                                     <Clock size={10} />
                                                     Última verificación: {new Date(kw.lastChecked).toLocaleString()}
                                                 </div>
@@ -318,11 +318,11 @@ export default function RankTracker() {
                                         {kw.status === "completed" && (
                                             <div className="hidden md:flex items-center gap-5">
                                                 <div className="text-center">
-                                                    <p className="text-sm font-bold text-primary">{kw.bestPosition || "—"}</p>
+                                                    <p className="text-[15px] font-bold text-primary">{kw.bestPosition || "—"}</p>
                                                     <p className="text-[10px] text-muted-foreground">Mejor</p>
                                                 </div>
                                                 <div className="text-center">
-                                                    <p className="text-sm font-bold text-accent">{kw.competitors?.length || 0}</p>
+                                                    <p className="text-[15px] font-bold" style={{ color: '#00C7BE' }}>{kw.competitors?.length || 0}</p>
                                                     <p className="text-[10px] text-muted-foreground">Competidores</p>
                                                 </div>
                                             </div>
@@ -330,20 +330,20 @@ export default function RankTracker() {
 
                                         {/* Actions */}
                                         <div className="flex items-center gap-1.5 shrink-0">
-                                            <Link to={`/rank/${kw._id}`} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary transition-all" title="Ver Detalles">
+                                            <Link to={`/rank/${kw._id}`} className="p-2 rounded-[var(--radius-sm)] hover:bg-muted text-muted-foreground hover:text-primary transition-all" title="Ver Detalles">
                                                 <ExternalLink size={16} />
                                             </Link>
-                                            <button onClick={() => handleRefresh(kw._id)} disabled={refreshing === kw._id || kw.status === "checking"} className="p-2 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary transition-all disabled:opacity-30" title="Actualizar Posición">
+                                            <button onClick={() => handleRefresh(kw._id)} disabled={refreshing === kw._id || kw.status === "checking"} className="p-2 rounded-[var(--radius-sm)] hover:bg-muted text-muted-foreground hover:text-primary transition-all disabled:opacity-30" title="Actualizar Posición">
                                                 <RefreshCw size={16} className={refreshing === kw._id ? "animate-spin" : ""} />
                                             </button>
                                             <button
                                                 onClick={() => handleToggle(kw._id)}
-                                                className={`p-2 rounded-lg hover:bg-muted transition-all ${kw.active ? "text-success hover:text-success" : "text-muted-foreground hover:text-foreground"}`}
+                                                className={`p-2 rounded-[var(--radius-sm)] hover:bg-muted transition-all ${kw.active ? "text-success hover:text-success" : "text-muted-foreground hover:text-foreground"}`}
                                                 title={kw.active ? "Pausar Seguimiento" : "Reanudar Seguimiento"}
                                             >
                                                 {kw.active ? <Eye size={16} /> : <EyeOff size={16} />}
                                             </button>
-                                            <button onClick={() => handleDelete(kw._id)} disabled={deleting === kw._id} className="p-2 rounded-lg hover:bg-danger/10 text-muted-foreground hover:text-danger transition-all disabled:opacity-50" title="Eliminar">
+                                            <button onClick={() => handleDelete(kw._id)} disabled={deleting === kw._id} className="p-2 rounded-[var(--radius-sm)] hover:bg-danger/10 text-muted-foreground hover:text-danger transition-all disabled:opacity-50" title="Eliminar">
                                                 {deleting === kw._id ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
                                             </button>
                                         </div>
@@ -358,9 +358,9 @@ export default function RankTracker() {
             {/* Add Modal */}
             {showAddModal && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-background border border-border rounded-2xl p-6 w-full max-w-md">
+                    <div className="bg-background border border-border p-6 w-full max-w-md" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow)' }}>
                         <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-lg font-bold text-foreground">Rastrear Nueva Palabra Clave</h2>
+                            <h2 className="text-lg font-bold text-foreground font-display">Rastrear Nueva Palabra Clave</h2>
                             <button
                                 onClick={() => {
                                     setShowAddModal(false);
@@ -373,7 +373,7 @@ export default function RankTracker() {
                         </div>
 
                         {addError && (
-                            <div className="mb-4 px-4 py-3 rounded-xl severity-critical text-sm flex items-center gap-2">
+                            <div className="mb-4 px-4 py-3 severity-critical text-[15px] flex items-center gap-2" style={{ borderRadius: 'var(--radius-md)' }}>
                                 <AlertCircle size={16} className="shrink-0" />
                                 {addError}
                             </div>
@@ -381,7 +381,7 @@ export default function RankTracker() {
 
                         <form onSubmit={handleAdd} className="space-y-4">
                             <div>
-                                <label htmlFor="modal-keyword" className="block text-sm font-medium text-foreground mb-1.5">
+                                <label htmlFor="modal-keyword" className="block text-[15px] font-medium text-foreground mb-1.5">
                                     Palabra Clave
                                 </label>
                                 <div className="relative">
@@ -393,12 +393,13 @@ export default function RankTracker() {
                                         onChange={(e) => setNewKeyword(e.target.value)}
                                         placeholder='ej., "mejores herramientas seo"'
                                         required
-                                        className="w-full pl-11 pr-4 py-3 rounded-xl bg-muted border border-border text-foreground placeholder-muted-foreground outline-none focus:border-primary/50 transition-colors text-sm"
+                                        className="w-full pl-11 pr-4 py-3 bg-muted border border-border text-foreground placeholder-muted-foreground outline-none focus:border-primary/50 transition-colors text-[15px]"
+                                        style={{ borderRadius: 'var(--radius-md)' }}
                                     />
                                 </div>
                             </div>
                             <div>
-                                <label htmlFor="modal-url" className="block text-sm font-medium text-foreground mb-1.5">
+                                <label htmlFor="modal-url" className="block text-[15px] font-medium text-foreground mb-1.5">
                                     URL del Sitio Web
                                 </label>
                                 <div className="relative">
@@ -410,16 +411,17 @@ export default function RankTracker() {
                                         onChange={(e) => setNewUrl(e.target.value)}
                                         placeholder="ej., misitio.com"
                                         required
-                                        className="w-full pl-11 pr-4 py-3 rounded-xl bg-muted border border-border text-foreground placeholder-muted-foreground outline-none focus:border-primary/50 transition-colors text-sm"
+                                        className="w-full pl-11 pr-4 py-3 bg-muted border border-border text-foreground placeholder-muted-foreground outline-none focus:border-primary/50 transition-colors text-[15px]"
+                                        style={{ borderRadius: 'var(--radius-md)' }}
                                     />
                                 </div>
                             </div>
 
-                            <div className="bg-primary/5 border border-primary/20 rounded-xl p-3 text-xs text-muted-foreground">
+                            <div className="border border-primary/20 p-3 text-[13px] text-muted-foreground" style={{ borderRadius: 'var(--radius-md)', background: 'rgba(0, 113, 227, 0.05)' }}>
                                 <p>💡 Buscaremos en Google tu palabra clave, encontraremos la posición de tu sitio (hasta la página 5) y la monitorearemos a diario.</p>
                             </div>
 
-                            <button type="submit" disabled={adding} className="w-full py-3 rounded-xl bg-primary font-semibold text-sm text-primary-foreground flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50" style={{ color: "var(--primary-foreground)" }}>
+                            <button type="submit" disabled={adding} className="w-full py-3 rounded-full bg-primary font-medium text-[15px] text-white flex items-center justify-center gap-2 hover:bg-primary-dark transition-colors disabled:opacity-50">
                                 {adding ? (
                                     <Loader2 size={18} className="animate-spin" />
                                 ) : (

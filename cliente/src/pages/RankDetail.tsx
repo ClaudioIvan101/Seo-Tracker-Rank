@@ -149,14 +149,14 @@ export default function RankDetail() {
             // Labels (inverted: top = lowest position number)
             const posVal = Math.round(minPos + ((maxPos - minPos) / gridLines) * i);
             ctx.fillStyle = textColor;
-            ctx.font = "11px Outfit";
+            ctx.font = "11px Inter, -apple-system, sans-serif";
             ctx.textAlign = "right";
             ctx.fillText(`#${posVal}`, padding.left - 8, y + 4);
         }
 
         // Draw date labels
         ctx.fillStyle = textColor;
-        ctx.font = "10px Outfit";
+        ctx.font = "10px Inter, -apple-system, sans-serif";
         ctx.textAlign = "center";
         const maxLabels = Math.min(history.length, 7);
         const labelStep = Math.max(1, Math.floor(history.length / maxLabels));
@@ -186,8 +186,8 @@ export default function RankDetail() {
         // Draw gradient fill
         const gradient = ctx.createLinearGradient(0, padding.top, 0, h - padding.bottom);
         // Using accent rgb roughly (59, 130, 246)
-        gradient.addColorStop(0, "rgba(59, 130, 246, 0.15)");
-        gradient.addColorStop(1, "rgba(59, 130, 246, 0)");
+        gradient.addColorStop(0, "rgba(0, 113, 227, 0.15)");
+        gradient.addColorStop(1, "rgba(0, 113, 227, 0)");
 
         ctx.beginPath();
         history.forEach((entry, i) => {
@@ -231,14 +231,14 @@ export default function RankDetail() {
     };
 
     const getChangeIndicator = (change: number) => {
-        if (change > 0) return { icon: <TrendingUp size={16} />, text: `+${change}`, class: "text-emerald-500" };
+        if (change > 0) return { icon: <TrendingUp size={16} />, text: `+${change}`, class: "text-success" };
         if (change < 0) return { icon: <TrendingDown size={16} />, text: `${change}`, class: "text-danger" };
         return { icon: <Minus size={16} />, text: "—", class: "text-muted-foreground" };
     };
 
     const getPositionColor = (pos: number | null) => {
         if (pos === null) return "text-muted-foreground";
-        if (pos <= 3) return "text-emerald-500";
+        if (pos <= 3) return "text-success";
         if (pos <= 10) return "text-primary";
         if (pos <= 20) return "text-accent";
         return "text-danger";
@@ -265,10 +265,10 @@ export default function RankDetail() {
     if (!tracking) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center">
-                <div className="text-center glass-strong rounded-2xl p-10">
+                <div className="text-center bg-card border border-border p-10" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow)' }}>
                     <AlertCircle size={48} className="mx-auto text-danger mb-4" />
-                    <h2 className="text-xl font-bold text-foreground mb-2">Seguimiento No Encontrado</h2>
-                    <Link to="/rank-tracker" className="bg-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground mt-4 inline-block" style={{ color: "var(--primary-foreground)" }}>
+                    <h2 className="text-xl font-bold text-foreground mb-2 font-display">Seguimiento No Encontrado</h2>
+                    <Link to="/rank-tracker" className="bg-primary px-5 py-2.5 text-[15px] font-medium text-white mt-4 inline-block hover:bg-primary-dark transition-colors" style={{ borderRadius: 'var(--radius-sm)' }}>
                         Volver al Rastreador
                     </Link>
                 </div>
@@ -294,7 +294,7 @@ export default function RankDetail() {
                     </Link>
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <h1 className="text-2xl sm:text-3xl font-medium text-foreground">
+                            <h1 className="text-2xl sm:text-3xl font-semibold text-foreground font-display" style={{ letterSpacing: '-0.015em' }}>
                                 "<span className="gradient-text">{tracking.keyword}</span>"
                             </h1>
                             <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
@@ -305,7 +305,7 @@ export default function RankDetail() {
                                 </a>
                             </div>
                         </div>
-                        <button onClick={handleRefresh} disabled={refreshing || tracking.status === "checking"} className="glass px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 hover:bg-muted/50 transition-all disabled:opacity-50 self-start text-foreground">
+                        <button onClick={handleRefresh} disabled={refreshing || tracking.status === "checking"} className="glass px-4 py-2.5 text-[15px] font-medium flex items-center gap-2 hover:bg-muted/50 transition-all disabled:opacity-50 self-start text-foreground" style={{ borderRadius: 'var(--radius-sm)' }}>
                             <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
                             {refreshing ? "Actualizando..." : "Actualizar Ahora"}
                         </button>
@@ -314,42 +314,42 @@ export default function RankDetail() {
 
                 {/* Score Hero */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" style={{ animationDelay: "100ms" }}>
-                    <div className="glass-strong rounded-2xl p-6 text-center">
+                    <div className="bg-card border border-border p-6 text-center" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-sm)' }}>
                         <p className="text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1">
                             <Target size={14} />
                             Posición Actual
                         </p>
-                        {tracking.status === "checking" ? <Loader2 size={32} className="animate-spin mx-auto text-primary" /> : <p className={`text-4xl font-bold ${getPositionColor(tracking.currentPosition)}`}>{tracking.currentPosition ? `#${tracking.currentPosition}` : "Sin ranking"}</p>}
+                        {tracking.status === "checking" ? <Loader2 size={32} className="animate-spin mx-auto text-primary" /> : <p className={`text-4xl font-bold font-display ${getPositionColor(tracking.currentPosition)}`}>{tracking.currentPosition ? `#${tracking.currentPosition}` : "Sin ranking"}</p>}
                         {tracking.currentPage && <p className="text-xs text-muted-foreground mt-1">Página {tracking.currentPage}</p>}
                     </div>
 
-                    <div className="glass-strong rounded-2xl p-6 text-center">
+                    <div className="bg-card border border-border p-6 text-center" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-sm)' }}>
                         <p className="text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1">
                             <TrendingUp size={14} />
                             Cambio de Posición
                         </p>
-                        <div className={`text-3xl font-bold flex items-center justify-center gap-2 ${change.class}`}>
+                        <div className={`text-3xl font-bold font-display flex items-center justify-center gap-2 ${change.class}`}>
                             {change.icon}
                             {change.text}
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">desde el último chequeo</p>
                     </div>
 
-                    <div className="glass-strong rounded-2xl p-6 text-center">
+                    <div className="bg-card border border-border p-6 text-center" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-sm)' }}>
                         <p className="text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1">
                             <Trophy size={14} />
                             Mejor Posición
                         </p>
-                        <p className={`text-3xl font-bold ${getPositionColor(tracking.bestPosition)}`}>{tracking.bestPosition ? `#${tracking.bestPosition}` : "—"}</p>
+                        <p className={`text-3xl font-bold font-display ${getPositionColor(tracking.bestPosition)}`}>{tracking.bestPosition ? `#${tracking.bestPosition}` : "—"}</p>
                         <p className="text-xs text-muted-foreground mt-1">histórico</p>
                     </div>
 
-                    <div className="glass-strong rounded-2xl p-6 text-center">
+                    <div className="bg-card border border-border p-6 text-center" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-sm)' }}>
                         <p className="text-xs text-muted-foreground mb-2 flex items-center justify-center gap-1">
                             <Calendar size={14} />
                             Puntos de Datos
                         </p>
-                        <p className="text-3xl font-bold text-accent">{tracking.rankHistory.length}</p>
+                        <p className="text-3xl font-bold text-primary font-display">{tracking.rankHistory.length}</p>
                         <p className="text-xs text-muted-foreground mt-1">{tracking.lastChecked ? `Último: ${new Date(tracking.lastChecked).toLocaleDateString()}` : "Nunca chequeado"}</p>
                     </div>
                 </div>
@@ -360,8 +360,7 @@ export default function RankDetail() {
                         <button
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
-                            className={`px-5 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeTab === tab.id ? "bg-primary text-primary-foreground" : "glass text-muted-foreground hover:text-foreground hover:bg-muted/50"}`}
-                            style={activeTab === tab.id ? { color: "var(--primary-foreground)" } : {}}
+                            className={`px-5 py-2.5 rounded-full text-[15px] font-medium transition-all whitespace-nowrap ${activeTab === tab.id ? "bg-primary text-white" : "glass text-muted-foreground hover:text-foreground hover:bg-muted/50"}`}
                         >
                             {tab.label}
                         </button>
@@ -393,10 +392,10 @@ export default function RankDetail() {
 
                             {/* Top 3 Competitors Preview */}
                             {tracking.competitors.length > 0 && (
-                                <div className="glass rounded-2xl p-6">
+                                <div className="glass p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
                                     <div className="flex items-center justify-between mb-4">
                                         <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                                            <Users size={20} className="text-accent" />
+                                            <Users size={20} className="text-primary" />
                                             Principales Competidores
                                         </h3>
                                         <button onClick={() => setActiveTab("competitors")} className="text-sm text-primary hover:underline">
@@ -428,9 +427,9 @@ export default function RankDetail() {
                     )}
 
                     {activeTab === "competitors" && (
-                        <div className="glass rounded-2xl p-6">
+                        <div className="glass p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
                             <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                                <Users size={20} className="text-accent" />
+                                <Users size={20} className="text-primary" />
                                 Competidores para "{tracking.keyword}"
                             </h3>
                             {tracking.competitors.length > 0 ? (
@@ -439,8 +438,9 @@ export default function RankDetail() {
                                         <div key={i} className="glass rounded-xl p-4 hover:bg-muted/50 transition-all">
                                             <div className="flex items-start gap-4">
                                                 <div
-                                                    className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold shrink-0 ${comp.position <= 3 ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" : comp.position <= 10 ? "bg-primary/15 text-primary border border-primary/30" : "bg-accent/15 text-accent border border-accent/30"
+                                                    className={`w-10 h-10 flex items-center justify-center text-sm font-bold shrink-0 ${comp.position <= 3 ? "bg-success/15 text-success border border-success/30" : comp.position <= 10 ? "bg-primary/15 text-primary border border-primary/30" : "bg-primary/10 text-primary border border-primary/20"
                                                         }`}
+                                                    style={{ borderRadius: 'var(--radius-sm)' }}
                                                 >
                                                     #{comp.position}
                                                 </div>
@@ -466,9 +466,9 @@ export default function RankDetail() {
                     )}
 
                     {activeTab === "history" && (
-                        <div className="glass rounded-2xl p-6">
+                        <div className="glass p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
                             <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                                <Clock size={20} className="text-accent" />
+                                <Clock size={20} className="text-primary" />
                                 Historial de Posiciones
                             </h3>
                             {tracking.rankHistory.length > 0 ? (
@@ -481,11 +481,11 @@ export default function RankDetail() {
                                                     className={`w-12 h-12 rounded-xl flex items-center justify-center text-sm font-bold shrink-0 ${entry.position === null
                                                         ? "bg-muted text-muted-foreground border border-border"
                                                         : entry.position <= 3
-                                                            ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                                                            ? "bg-success/15 text-success border border-success/30"
                                                             : entry.position <= 10
                                                                 ? "bg-primary/15 text-primary border border-primary/30"
                                                                 : entry.position <= 20
-                                                                    ? "bg-accent/15 text-accent border border-accent/30"
+                                                                    ? "bg-warning/15 text-warning border border-warning/30"
                                                                     : "bg-danger/15 text-danger border border-danger/30"
                                                         }`}
                                                 >

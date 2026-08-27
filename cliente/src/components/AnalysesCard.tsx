@@ -19,20 +19,20 @@ export default function AnalysesCard({ analysis }: { analysis: any }) {
     };
 
     return (
-        <Link key={analysis._id} to={`/report/${analysis._id}`} className="glass rounded-2xl p-5 hover:bg-muted/50 transition-all group block">
+        <Link key={analysis._id} to={`/report/${analysis._id}`} className="glass p-5 hover:bg-muted/50 transition-all group block">
             <div className="flex items-start justify-between mb-4">
                 <div className="flex-1 min-w-0 mr-3">
-                    <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">{getHostname(analysis.url)}</p>
-                    <p className="text-xs text-muted-foreground truncate mt-0.5">{analysis.url}</p>
+                    <p className="text-[15px] font-medium text-foreground truncate group-hover:text-primary transition-colors">{getHostname(analysis.url)}</p>
+                    <p className="text-[13px] text-muted-foreground truncate mt-0.5">{analysis.url}</p>
                 </div>
                 {analysis.status === "completed" ? (
                     <ScoreGauge score={analysis.overallScore} size={56} strokeWidth={5} />
                 ) : analysis.status === "processing" ? (
-                    <div className="w-14 h-14 rounded-full glass flex items-center justify-center">
+                    <div className="w-14 h-14 rounded-full bg-card border border-border flex items-center justify-center">
                         <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                     </div>
                 ) : (
-                    <div className="w-14 h-14 rounded-full glass flex items-center justify-center">
+                    <div className="w-14 h-14 rounded-full bg-card border border-border flex items-center justify-center">
                         <AlertTriangleIcon size={18} className="text-danger" />
                     </div>
                 )}
@@ -47,14 +47,14 @@ export default function AnalysesCard({ analysis }: { analysis: any }) {
                         { label: "BP", value: analysis.categories?.bestPractices || 0 },
                     ].map((c) => (
                         <div key={c.label} className="text-center">
-                            <p className={`text-sm font-medium ${getScoreClass(c.value)}`}>{c.value}</p>
+                            <p className={`text-[15px] font-medium ${getScoreClass(c.value)}`}>{c.value}</p>
                             <p className="text-[10px] text-muted-foreground">{c.label}</p>
                         </div>
                     ))}
                 </div>
             )}
 
-            <div className="flex items-center gap-1 mt-4 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1 mt-4 text-[12px] text-muted-foreground">
                 <ClockIcon size={12} /> {new Date(analysis.createdAt).toLocaleDateString()}
             </div>
         </Link>
