@@ -93,7 +93,10 @@ export const createProSubscription = async (req, res) => {
         return res.status(201).json({ success: true, initPoint: remoteSubscription.init_point });
     } catch (error) {
         if (error instanceof MercadoPagoApiError) {
-            console.error(`Mercado Pago subscription creation failed with status ${error.status}`);
+            console.error("Mercado Pago subscription creation failed", {
+                status: error.status,
+                message: error.message,
+            });
             return res.status(502).json({ success: false, code: "PAYMENT_PROVIDER_ERROR" });
         }
 
