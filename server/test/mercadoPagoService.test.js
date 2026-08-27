@@ -6,7 +6,7 @@ test("creates an ARS pending subscription with a server-generated checkout retur
     let request;
     const result = await createPendingSubscription({
         accessToken: "TEST-access-token",
-        user: { email: "buyer@testuser.com" },
+        payerEmail: "buyer@testuser.com",
         externalReference: "rankora:pro:user:reference",
         frontendUrl: "https://rankora.example",
         amount: 26600,

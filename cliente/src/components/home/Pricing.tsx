@@ -36,7 +36,7 @@ export default function Pricing() {
             if (code === "ALREADY_SUBSCRIBED") {
                 toast.success("Ya tenés una suscripción Pro activa.");
             } else {
-                toast.error("No pudimos iniciar el checkout. Intentá nuevamente.");
+                toast.error("No pudimos iniciar la suscripción. Intentá nuevamente.");
             }
         } finally {
             setLoading(false);

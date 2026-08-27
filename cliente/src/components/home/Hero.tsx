@@ -19,7 +19,7 @@ export default function Hero() {
                     <div className="absolute bg-primary size-2 rounded-full animate-ping"></div>
                     <div className="bg-primary size-1.5 rounded-full"></div>
                 </div>
-                Impulsado por BrowserBase y Gemini AI
+                Impulsados por IA
             </div>
             <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight mb-6 text-foreground" style={{ letterSpacing: '-0.02em', lineHeight: '1.05' }}>
                 Analiza y Mejora tus <span className="gradient-text">Posiciones SEO</span>

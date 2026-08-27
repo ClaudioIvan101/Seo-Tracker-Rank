@@ -3,19 +3,37 @@ import User from "../models/User.js";
 import Subscription from "../models/Subscription.js";
 import { MercadoPagoApiError, createPendingSubscription } from "../services/mercadoPagoService.js";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const getOptionalEmail = (value) => {
+    if (typeof value !== "string") return null;
+
+    const email = value.trim().toLowerCase();
+    return EMAIL_PATTERN.test(email) ? email : null;
+};
+
 const getBillingConfig = () => {
     const amount = Number(process.env.PRO_PRICE_ARS);
     const referenceUsd = Number(process.env.PRO_REFERENCE_USD);
     const frontendUrl = process.env.FRONTEND_URL;
+    const accessToken = process.env.MP_ACCESS_TOKEN?.trim();
 
-    if (!process.env.MP_ACCESS_TOKEN || !frontendUrl || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(referenceUsd) || referenceUsd <= 0) {
+    if (!accessToken || !frontendUrl || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(referenceUsd) || referenceUsd <= 0) {
         return null;
     }
 
     try {
         const parsedUrl = new URL(frontendUrl);
         if (parsedUrl.protocol !== "https:") return null;
-        return { amount, referenceUsd, frontendUrl: parsedUrl.toString() };
+        return {
+            amount,
+            referenceUsd,
+            frontendUrl: parsedUrl.toString(),
+            accessToken,
+            testPayerEmail: accessToken.startsWith("TEST-")
+                ? getOptionalEmail(process.env.MP_TEST_PAYER_EMAIL)
+                : null,
+        };
     } catch {
         return null;
     }
@@ -65,8 +83,8 @@ export const createProSubscription = async (req, res) => {
 
         const externalReference = `rankora:pro:${user._id}:${crypto.randomUUID()}`;
         const remoteSubscription = await createPendingSubscription({
-            accessToken: process.env.MP_ACCESS_TOKEN,
-            user,
+            accessToken: config.accessToken,
+            payerEmail: config.testPayerEmail || user.email,
             externalReference,
             frontendUrl: config.frontendUrl,
             amount: config.amount,

@@ -16,12 +16,13 @@ const parseResponse = async (response) => {
 };
 
 const getHeaders = (accessToken) => {
+    const token = accessToken?.trim();
     const headers = {
-        "Authorization": `Bearer ${accessToken}`,
+        "Authorization": `Bearer ${token}`,
         "Content-Type": "application/json",
     };
 
-    if (accessToken.startsWith("TEST-")) {
+    if (token?.startsWith("TEST-")) {
         headers["X-scope"] = "stage";
     }
 
@@ -30,7 +31,7 @@ const getHeaders = (accessToken) => {
 
 export const createPendingSubscription = async ({
     accessToken,
-    user,
+    payerEmail,
     externalReference,
     frontendUrl,
     amount,
@@ -40,7 +41,7 @@ export const createPendingSubscription = async ({
     const body = {
         reason: `Rankora Pro (aprox. USD ${referenceUsd}/mes)`,
         external_reference: externalReference,
-        payer_email: user.email,
+        payer_email: payerEmail,
         auto_recurring: {
             frequency: 1,
             frequency_type: "months",
