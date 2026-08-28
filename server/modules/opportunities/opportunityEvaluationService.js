@@ -340,29 +340,28 @@ export const evaluateOpportunitiesForProject = async ({ userId, projectId }) => 
                     projectId: opp.projectId,
                     type: opp.type,
                     category: opp.category,
+                    status: "open",
+                    targetUrl: opp.targetUrl || "",
+                    targetQuery: opp.targetQuery || "",
+                    competitorName: opp.competitorName || "",
+                    idempotencyKey: opp.idempotencyKey,
+                },
+                $set: {
                     title: opp.title,
                     description: opp.description,
-                    status: "open",
                     priority: opp.priority,
                     impact: opp.impact,
                     confidence: opp.confidence,
                     effort: opp.effort,
                     score: opp.score,
-                    targetUrl: opp.targetUrl,
-                    targetQuery: opp.targetQuery,
-                    competitorName: opp.competitorName,
                     evidence: opp.evidence,
                     recommendedActions: opp.recommendedActions,
-                    idempotencyKey: opp.idempotencyKey,
-                },
-                $set: {
-                    score: opp.score,
-                    evidence: opp.evidence,
                 },
             },
             { upsert: true, returnDocument: "after" },
         );
     }
+
 
     const finalOpportunities = await Opportunity.find({ projectId, userId }).sort({ score: -1, createdAt: -1 });
     console.log(`[OpportunityEvaluation] Evaluation complete. Returning ${finalOpportunities.length} opportunities.`);
