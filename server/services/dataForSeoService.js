@@ -106,13 +106,18 @@ export const parseAiOverviewResponse = ({ body }) => {
 };
 
 export const getOrganicRanking = async ({ keyword, locationName, languageCode, device, depth = 20 }) => {
+    const payload = [{ keyword, location_name: locationName, language_code: languageCode, device, depth }];
+    console.log(`[DataForSEO] getOrganicRanking request: keyword="${keyword}", location="${locationName}", language="${languageCode}"`);
     const response = await fetch(DATAFORSEO_ENDPOINT, {
         method: "POST",
         headers: { Authorization: getCredentials(), "Content-Type": "application/json" },
-        body: JSON.stringify([{ keyword, location_name: locationName, language_code: languageCode, device, depth }]),
+        body: JSON.stringify(payload),
     });
     const body = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(body?.status_message || `DataForSEO request failed (${response.status})`);
+    if (!response.ok) {
+        console.error(`[DataForSEO] Request failed HTTP ${response.status}:`, body);
+        throw new Error(body?.status_message || `DataForSEO request failed (${response.status})`);
+    }
     return body;
 };
 
@@ -125,13 +130,18 @@ export const getAiOverviewVisibility = async ({ prompt, locationName, languageCo
     if (locationName) payload[0].location_name = locationName;
     if (languageCode) payload[0].language_code = languageCode;
 
+    console.log(`[DataForSEO] getAiOverviewVisibility request: prompt="${prompt}", location="${locationName}", language="${languageCode}"`);
     const response = await fetch(DATAFORSEO_ENDPOINT, {
         method: "POST",
         headers: { Authorization: getCredentials(), "Content-Type": "application/json" },
         body: JSON.stringify(payload),
     });
     const body = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(body?.status_message || `DataForSEO request failed (${response.status})`);
+    if (!response.ok) {
+        console.error(`[DataForSEO] AI Overview request failed HTTP ${response.status}:`, body);
+        throw new Error(body?.status_message || `DataForSEO request failed (${response.status})`);
+    }
     return body;
 };
+
 
