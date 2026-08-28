@@ -28,10 +28,11 @@ const rankingSnapshotSchema = new mongoose.Schema({
         device: { type: String, required: true },
         depth: { type: Number, required: true },
     },
-    source: { type: String, enum: ["dataforseo", "google_direct"], required: true },
+    source: { type: String, enum: ["dataforseo"], required: true },
     providerCost: { type: Number, default: null },
     capturedAt: { type: Date, required: true, index: true },
 }, { timestamps: true });
+
 
 
 rankingSnapshotSchema.index({ keywordId: 1, capturedAt: -1 });
