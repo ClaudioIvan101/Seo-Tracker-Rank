@@ -17,6 +17,8 @@ import siteAuditRouter from "./modules/site-audits/siteAuditRoutes.js";
 import rankingRouter from "./modules/rankings/rankingRoutes.js";
 import gscRouter from "./modules/google-search-console/gscRoutes.js";
 import aiVisibilityRouter from "./modules/ai-visibility/aiVisibilityRoutes.js";
+import opportunityRouter from "./modules/opportunities/opportunityRoutes.js";
+import competitorRouter from "./modules/competitors/competitorRoutes.js";
 import { sendApiError } from "./utils/apiResponse.js";
 
 const app = express();
@@ -78,6 +80,8 @@ app.use('/api/site-audits', siteAuditRouter);
 app.use('/api/rankings', rankingRouter);
 app.use('/api/google-search-console', gscRouter);
 app.use('/api/ai-visibility', aiVisibilityRouter);
+app.use('/api/opportunities', opportunityRouter);
+app.use('/api/competitors', competitorRouter);
 
 app.use((req, res) => sendApiError(req, res, {
     status: 404,

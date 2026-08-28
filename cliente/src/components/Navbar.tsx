@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
-import { Search, BarChart3, History, LogOut, Menu, X, Sun, Moon, ChartNoAxesColumnIcon, FileSearch, Sparkles } from "lucide-react";
+import { BarChart3, History, LogOut, Menu, X, Sun, Moon, ChartNoAxesColumnIcon, FileSearch, Sparkles, Flame, Users2 } from "lucide-react";
 import { useState } from "react";
 import { useAppContext } from "../context/AppContext";
 
@@ -20,9 +20,10 @@ export default function Navbar() {
 
     const navLinks = [
         { path: "/dashboard", label: "Panel", icon: <BarChart3 size={18} /> },
-        { path: "/analyze", label: "Analizar", icon: <Search size={18} /> },
+        { path: "/opportunities", label: "Oportunidades", icon: <Flame size={18} /> },
         { path: "/seo", label: "SEO", icon: <FileSearch size={18} /> },
-        { path: "/ai-visibility", label: "IA", icon: <Sparkles size={18} /> },
+        { path: "/ai-visibility", label: "GEO / IA", icon: <Sparkles size={18} /> },
+        { path: "/competitors", label: "Competidores", icon: <Users2 size={18} /> },
         { path: "/history", label: "Historial", icon: <History size={18} /> },
     ];
 
@@ -40,7 +41,15 @@ export default function Navbar() {
                     {user && (
                         <div className="hidden md:flex items-center gap-1">
                             {navLinks.map((link) => (
-                                <Link key={link.path} to={link.path} className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-[13px] transition-all ${isActive(link.path) ? "bg-primary/10 text-primary font-medium" : "text-foreground/80 hover:text-foreground"}`}>
+                                <Link
+                                    key={link.path}
+                                    to={link.path}
+                                    className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[13px] transition-all ${
+                                        isActive(link.path)
+                                            ? "bg-primary/10 text-primary font-medium"
+                                            : "text-foreground/80 hover:text-foreground"
+                                    }`}
+                                >
                                     {link.icon}
                                     {link.label}
                                 </Link>
@@ -52,7 +61,14 @@ export default function Navbar() {
                     <div className="hidden md:flex items-center gap-3">
                         {/* Theme segmented control */}
                         <div className="relative flex items-center rounded-full p-[2px] h-[30px] w-[80px]" style={{ background: 'var(--surface-2)' }}>
-                            <div className="absolute top-[2px] h-[calc(100%-4px)] w-[calc(50%-2px)] rounded-full bg-background transition-transform duration-300" style={{ left: '2px', transform: theme === 'dark' ? 'translateX(100%)' : 'translateX(0)', boxShadow: '0 1px 3px rgba(0,0,0,0.15)' }} />
+                            <div
+                                className="absolute top-[2px] h-[calc(100%-4px)] w-[calc(50%-2px)] rounded-full bg-background transition-transform duration-300"
+                                style={{
+                                    left: '2px',
+                                    transform: theme === 'dark' ? 'translateX(100%)' : 'translateX(0)',
+                                    boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
+                                }}
+                            />
                             <button onClick={() => setTheme("light")} className="flex-1 relative z-10 flex items-center justify-center" aria-label="Modo claro">
                                 <Sun size={13} className={theme === 'light' ? 'text-foreground' : 'text-muted-foreground'} />
                             </button>

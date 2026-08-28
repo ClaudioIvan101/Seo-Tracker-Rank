@@ -15,6 +15,9 @@ import SeoRankings from "./pages/SeoRankings";
 import SeoGoogle from "./pages/SeoGoogle";
 import AiVisibility from "./pages/AiVisibility";
 import AiVisibilityRun from "./pages/AiVisibilityRun";
+import Opportunities from "./pages/Opportunities";
+import OpportunityDetail from "./pages/OpportunityDetail";
+import Competitors from "./pages/Competitors";
 import { Toaster } from "react-hot-toast";
 import { useAppContext } from "./context/AppContext";
 
@@ -45,6 +48,9 @@ export default function App() {
                     <Route path="/seo/google" element={<SeoGoogle />} />
                     <Route path="/ai-visibility" element={<AiVisibility />} />
                     <Route path="/ai-visibility/:runId" element={<AiVisibilityRun />} />
+                    <Route path="/opportunities" element={<Opportunities />} />
+                    <Route path="/opportunities/:id" element={<OpportunityDetail />} />
+                    <Route path="/competitors" element={<Competitors />} />
                     <Route path="/seo/:runId" element={<SiteAudit />} />
                     <Route path="/seo/:runId/pages/:pageId" element={<SiteAuditPage />} />
                     <Route path="/rank-tracker" element={<Navigate to="/dashboard" replace />} />
