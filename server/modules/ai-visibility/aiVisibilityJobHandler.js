@@ -27,7 +27,7 @@ export const runAiVisibilityRunJob = async ({ job, updateProgress }) => {
             const result = await AiProviderResult.findOneAndUpdate(
                 { runId: run._id, promptId: prompt._id, provider },
                 { $setOnInsert: { userId: job.userId, projectId: job.projectId, runId: run._id, promptId: prompt._id, provider, status: "queued" } },
-                { upsert: true, new: true },
+                { upsert: true, returnDocument: 'after' },
             );
             const child = await Job.findOneAndUpdate(
                 { projectId: job.projectId, type: "ai_provider_query", idempotencyKey: crypto.createHash("sha256").update(`ai-provider:${run._id}:${prompt._id}:${provider}`).digest("hex") },
@@ -38,8 +38,9 @@ export const runAiVisibilityRunJob = async ({ job, updateProgress }) => {
                         progress: { current: 0, total: 1, message: "En cola" }, nextRunAt: new Date(), activeProjectSlot: "",
                     },
                 },
-                { upsert: true, new: true },
+                { upsert: true, returnDocument: 'after' },
             );
+
             if (!result.jobId) await AiProviderResult.updateOne({ _id: result._id }, { $set: { jobId: child._id } });
             created += 1;
             await updateProgress(job, { stage: "creating_queries", current: created, total: run.plannedExecutions, message: "Preparando consultas por proveedor" });

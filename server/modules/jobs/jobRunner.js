@@ -56,8 +56,9 @@ export const claimNextJob = async (now = new Date()) => Job.findOneAndUpdate(
         },
         $inc: { attempts: 1 },
     },
-    { sort: { nextRunAt: 1, createdAt: 1 }, new: true },
+    { sort: { nextRunAt: 1, createdAt: 1 }, returnDocument: 'after' },
 );
+
 
 const finishJob = async (job, now = new Date()) => Job.updateOne(
     { _id: job._id, status: "running" },

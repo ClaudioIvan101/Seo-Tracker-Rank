@@ -34,7 +34,8 @@ export const runRankingJob = async ({ job, updateProgress }) => {
     await RankingSnapshot.findOneAndUpdate(
         { jobId: job._id },
         { $set: { userId: job.userId, projectId: job.projectId, keywordId: keyword._id, jobId: job._id, ...ranking, searchSettings, source: "dataforseo", capturedAt } },
-        { upsert: true, new: true, setDefaultsOnInsert: true },
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
+
     );
     keyword.lastCheckedAt = capturedAt;
     await keyword.save();

@@ -63,7 +63,8 @@ export const removeKeyword = async (req, res) => {
     const { keywordId } = req.params;
     console.log(`[RankingController] removeKeyword called - keywordId: ${keywordId}`);
     if (!mongoose.isValidObjectId(keywordId)) return sendApiError(req, res, { status: 404, code: "KEYWORD_NOT_FOUND", message: "Keyword no encontrada." });
-    const keyword = await Keyword.findOneAndUpdate({ _id: keywordId, userId }, { $set: { active: false } }, { new: true });
+    const keyword = await Keyword.findOneAndUpdate({ _id: keywordId, userId }, { $set: { active: false } }, { returnDocument: 'after' });
+
     if (!keyword) return sendApiError(req, res, { status: 404, code: "KEYWORD_NOT_FOUND", message: "Keyword no encontrada." });
     return sendApiSuccess(req, res, { keyword: rankingResponse(keyword) });
 };

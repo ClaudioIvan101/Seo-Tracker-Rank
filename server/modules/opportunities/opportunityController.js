@@ -97,7 +97,8 @@ export const updateOpportunityStatus = async (req, res) => {
         const opportunity = await Opportunity.findOneAndUpdate(
             { _id: id, userId },
             { $set: { status } },
-            { new: true },
+            { returnDocument: 'after' },
+
         );
         if (!opportunity) {
             return sendApiError(req, res, { status: 404, code: "OPPORTUNITY_NOT_FOUND", message: "Oportunidad no encontrada." });

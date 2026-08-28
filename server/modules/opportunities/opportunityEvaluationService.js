@@ -302,7 +302,8 @@ export const evaluateOpportunitiesForProject = async ({ userId, projectId }) => 
                     evidence: opp.evidence,
                 },
             },
-            { upsert: true, new: true },
+            { upsert: true, returnDocument: 'after' },
+
         );
     }
 
