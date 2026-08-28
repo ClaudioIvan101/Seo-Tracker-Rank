@@ -31,7 +31,7 @@ export const googleCallback = async (req, res) => {
         await GoogleConnection.findOneAndUpdate(
             { userId: state.userId },
             { $set: { refreshToken: encryptGoogleToken(tokens.refresh_token), scopes: tokens.scope?.split(" ") || [], status: "connected", lastError: "", connectedAt: new Date() } },
-            { upsert: true, new: true, setDefaultsOnInsert: true },
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
         );
         return res.redirect(302, `${appUrl()}/seo/google?connected=1&projectId=${encodeURIComponent(state.projectId.toString())}`);
     } catch (error) {
@@ -60,7 +60,8 @@ export const selectProperty = async (req, res) => {
         const providerProperties = await listSearchConsoleProperties(await getGoogleAccessToken(connection));
         const providerProperty = providerProperties.find((entry) => entry.siteUrl === siteUrl);
         if (!providerProperty) throw new GscRequestError(403, "GSC_PROPERTY_FORBIDDEN", "No tenés acceso a esa propiedad de Search Console.");
-        const property = await SearchConsoleProperty.findOneAndUpdate({ projectId: project._id }, { $set: { userId: getUserId(req), projectId: project._id, connectionId: connection._id, siteUrl, permissionLevel: providerProperty.permissionLevel || "" } }, { upsert: true, new: true, setDefaultsOnInsert: true });
+        const property = await SearchConsoleProperty.findOneAndUpdate({ projectId: project._id }, { $set: { userId: getUserId(req), projectId: project._id, connectionId: connection._id, siteUrl, permissionLevel: providerProperty.permissionLevel || "" } }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
+
         return sendApiSuccess(req, res, { property });
     } catch (error) { return sendError(req, res, error); }
 };

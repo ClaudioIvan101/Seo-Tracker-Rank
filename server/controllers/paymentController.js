@@ -21,7 +21,7 @@ const syncSubscription = async (subscriptionId) => {
                 nextPaymentDate: remoteSubscription.next_payment_date || null,
             },
         },
-        { new: true },
+        { returnDocument: 'after' },
     );
 
     // A preapproval becomes authorized once Mercado Pago has accepted the
@@ -56,7 +56,7 @@ const syncPayment = async (paymentId) => {
                 paidAt,
             },
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true },
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     );
 
     if (paymentStatus === "approved") {

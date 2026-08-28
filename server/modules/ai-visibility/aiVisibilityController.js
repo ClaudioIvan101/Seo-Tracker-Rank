@@ -76,7 +76,8 @@ export const updatePrompt = async (req, res) => {
                 if (!current.active) await assertCanActivatePrompt({ userId: getUserId(req), projectId: current.projectId, excludingPromptId: current._id });
             }
         }
-        const prompt = await AiPrompt.findOneAndUpdate({ _id: req.params.promptId, userId: getUserId(req) }, { $set: update }, { new: true });
+        const prompt = await AiPrompt.findOneAndUpdate({ _id: req.params.promptId, userId: getUserId(req) }, { $set: update }, { returnDocument: 'after' });
+
         if (!prompt) return sendApiError(req, res, { status: 404, code: "PROMPT_NOT_FOUND", message: "Prompt no encontrado." });
         return sendApiSuccess(req, res, { prompt });
     } catch (error) { return errorResponse(req, res, error); }

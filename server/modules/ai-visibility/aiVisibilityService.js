@@ -139,7 +139,8 @@ export const refreshAiVisibilityRun = async (runId) => {
 export const markAiProviderResultFailed = async (job) => {
     const resultId = job.payload?.aiProviderResultId;
     if (!resultId) return;
-    const result = await AiProviderResult.findByIdAndUpdate(resultId, { $set: { status: "failed", safeError: "No pudimos obtener una respuesta de este proveedor." } }, { new: true });
+    const result = await AiProviderResult.findByIdAndUpdate(resultId, { $set: { status: "failed", safeError: "No pudimos obtener una respuesta de este proveedor." } }, { returnDocument: 'after' });
+
     if (result) await refreshAiVisibilityRun(result.runId);
 };
 

@@ -33,7 +33,8 @@ export const createOAuthState = async ({ userId, projectId }) => {
 
 export const consumeOAuthState = async (state) => {
     const stateHash = crypto.createHash("sha256").update(String(state || "")).digest("hex");
-    const record = await GoogleOAuthState.findOneAndUpdate({ stateHash, usedAt: null, expiresAt: { $gt: new Date() } }, { $set: { usedAt: new Date() } }, { new: true });
+    const record = await GoogleOAuthState.findOneAndUpdate({ stateHash, usedAt: null, expiresAt: { $gt: new Date() } }, { $set: { usedAt: new Date() } }, { returnDocument: 'after' });
+
     if (!record) throw new GscRequestError(400, "OAUTH_STATE_INVALID", "La conexión de Google expiró o ya fue utilizada.");
     return record;
 };

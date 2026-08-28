@@ -53,7 +53,8 @@ export const runSiteDiscoveryJob = async ({ job, updateProgress }) => {
                     activeProjectSlot: "",
                 },
             },
-            { upsert: true, new: true },
+            { upsert: true, returnDocument: 'after' },
+
         );
         await CrawlPage.updateOne({ _id: page._id }, { $set: { pageAuditJobId: child._id } });
         return child;
