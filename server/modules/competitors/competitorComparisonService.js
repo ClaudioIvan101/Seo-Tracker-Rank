@@ -27,11 +27,12 @@ export const getCompetitorComparison = async ({ userId, projectId }) => {
     const keywords = await Keyword.find({ projectId, userId, active: true });
     let youKeywordsTop10 = 0;
     for (const kw of keywords) {
-        const snapshot = await RankingSnapshot.findOne({ keywordId: kw._id }).sort({ checkedAt: -1 });
+        const snapshot = await RankingSnapshot.findOne({ keywordId: kw._id }).sort({ capturedAt: -1 });
         if (snapshot?.position && snapshot.position <= 10) {
             youKeywordsTop10 += 1;
         }
     }
+
 
     // 2. Métricas de Visibilidad en IA y Menciones
     const latestRun = await AiVisibilityRun.findOne({
