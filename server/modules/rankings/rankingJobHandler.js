@@ -2,6 +2,7 @@ import Keyword from "../../models/Keyword.js";
 import Project from "../../models/Project.js";
 import RankingSnapshot from "../../models/RankingSnapshot.js";
 import { getOrganicRanking, parseRankingResponse } from "../../services/dataForSeoService.js";
+import { fetchLiveSearchRankings } from "../../services/liveSearchService.js";
 
 export const runRankingJob = async ({ job, updateProgress }) => {
     console.log(`[RankingJob] Starting rank check job ${job._id} for keywordId: ${job.payload?.keywordId}`);
@@ -23,23 +24,33 @@ export const runRankingJob = async ({ job, updateProgress }) => {
         depth: 20,
     };
 
-    console.log(`[RankingJob] Querying DataForSEO for keyword: "${keyword.phrase}", target domain: "${project.domain}", settings:`, searchSettings);
-    const response = await getOrganicRanking({ keyword: keyword.phrase, ...searchSettings });
-    console.log(`[RankingJob] DataForSEO API response status_code: ${response?.tasks?.[0]?.status_code}, cost: ${response?.tasks?.[0]?.cost}`);
-    
-    const ranking = parseRankingResponse({ body: response, targetDomain: project.domain });
-    console.log(`[RankingJob] Parsed ranking for "${project.domain}": position=${ranking.position}, url=${ranking.resultUrl}`);
+    let ranking;
+    let source = "dataforseo";
+
+    try {
+        console.log(`[RankingJob] Querying DataForSEO for keyword: "${keyword.phrase}", target domain: "${project.domain}"`);
+        const response = await getOrganicRanking({ keyword: keyword.phrase, ...searchSettings });
+        ranking = parseRankingResponse({ body: response, targetDomain: project.domain });
+        console.log(`[RankingJob] DataForSEO success for "${project.domain}": position=${ranking.position}`);
+    } catch (dfseoError) {
+        console.warn(`[RankingJob] DataForSEO failed (${dfseoError.message}). Falling back to Live SERP Scraper...`);
+        await updateProgress(job, { stage: "scraping_serp", current: 0, total: 1, message: "Obteniendo líderes orgánicos en vivo" });
+        ranking = await fetchLiveSearchRankings({
+            keyword: keyword.phrase,
+            targetDomain: project.domain,
+            location: project.country || "ar",
+        });
+        source = "google_direct";
+    }
 
     const capturedAt = new Date();
     await RankingSnapshot.findOneAndUpdate(
         { jobId: job._id },
-        { $set: { userId: job.userId, projectId: job.projectId, keywordId: keyword._id, jobId: job._id, ...ranking, searchSettings, source: "dataforseo", capturedAt } },
-        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
-
+        { $set: { userId: job.userId, projectId: job.projectId, keywordId: keyword._id, jobId: job._id, ...ranking, searchSettings, source, capturedAt } },
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
     );
     keyword.lastCheckedAt = capturedAt;
     await keyword.save();
-    console.log(`[RankingJob] Ranking snapshot saved successfully for keyword "${keyword.phrase}"`);
+    console.log(`[RankingJob] Ranking snapshot saved successfully for keyword "${keyword.phrase}" via ${source}`);
     await updateProgress(job, { stage: "completed", current: 1, total: 1, message: "Ranking actualizado" });
 };
-
