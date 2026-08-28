@@ -69,7 +69,7 @@ export default function RankDetail() {
         if (!tracking) return;
         setRefreshing(true);
         try {
-            const res = await api.get(`/api/rank/${tracking._id}/refresh`);
+            const res = await api.post(`/api/rank/${tracking._id}/refresh`);
             if (res.data.success) {
                 setTracking((prev) => prev ? { ...prev, status: "checking" } : null);
 

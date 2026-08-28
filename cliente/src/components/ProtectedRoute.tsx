@@ -5,10 +5,11 @@ export default function ProtectedRoute() {
 
     const { token, loading } = useAppContext();
     if (loading) {
-        return
-        <div className="flex items-center justify-center h-screen bg-dark-900">
-            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
-        </div>
+        return (
+            <div className="flex items-center justify-center h-screen bg-background">
+                <div className="size-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            </div>
+        );
     }
 
     if (!token) {

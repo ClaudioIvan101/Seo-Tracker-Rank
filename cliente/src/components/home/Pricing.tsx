@@ -61,7 +61,7 @@ export default function Pricing() {
                             <span className="text-muted-foreground">/mes</span>
                         </div>
                         <ul className="space-y-3 mb-8 flex-1">
-                            {["5 análisis por día", "Informe SEO completo", "Análisis de keywords", "Detección de problemas", "Exportar resultados"].map((item) => (
+                            {["Auditoría SEO de páginas del proyecto", "Puntaje e incidencias técnicas", "Historial de análisis", "Detección de problemas", "Recomendaciones claras"].map((item) => (
                                 <li key={item} className="flex items-center gap-2 text-[15px] text-muted-foreground">
                                     <CheckCircle size={16} className="text-primary shrink-0" />
                                     {item}
@@ -85,7 +85,7 @@ export default function Pricing() {
                         </div>
                         <p className="text-xs text-muted-foreground -mt-4 mb-6">Aprox. USD {proPlan.referenceUsd}/mes</p>
                         <ul className="space-y-3 mb-8 flex-1">
-                            {["Análisis ilimitados", "Procesamiento prioritario", "Análisis de competidores", "Historial de rankings", "Acceso a la API", "Reportes por email"].map((item) => (
+                            {["Suscripción mensual", "Auditoría SEO de páginas del proyecto", "Puntaje e incidencias técnicas", "Historial de análisis", "Acceso a próximas funciones Pro"].map((item) => (
                                 <li key={item} className="flex items-center gap-2 text-[15px] text-muted-foreground">
                                     <CheckCircle size={16} className="text-primary shrink-0" />
                                     {item}

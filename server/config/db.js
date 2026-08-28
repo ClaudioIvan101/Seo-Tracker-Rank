@@ -1,24 +1,37 @@
 import mongoose from "mongoose";
 
-let isConnected = false;
+let connectionPromise = null;
 
-const connectDB = async () => {
-    if (isConnected || mongoose.connection.readyState === 1) {
-        return;
+export class DatabaseUnavailableError extends Error {
+    constructor(message = "La base de datos no está disponible") {
+        super(message);
+        this.code = "DATABASE_UNAVAILABLE";
+        this.statusCode = 503;
     }
+}
+
+export const isDatabaseReady = () => mongoose.connection.readyState === 1;
+
+const connectDB = () => {
+    if (isDatabaseReady()) return Promise.resolve(mongoose.connection);
+    if (connectionPromise) return connectionPromise;
 
     if (!process.env.MONGODB_URI) {
-        console.error("MONGODB_URI environment variable is not defined!");
-        return;
+        return Promise.reject(new DatabaseUnavailableError("Falta configurar MONGODB_URI"));
     }
 
-    try {
-        mongoose.connection.on("connected", () => console.log("MONGO DB CONNECT"));
-        const db = await mongoose.connect(process.env.MONGODB_URI);
-        isConnected = !!db.connections[0].readyState;
-    } catch (error) {
-        console.error("Error connecting to MongoDB:", error);
-    }
+    connectionPromise = mongoose.connect(process.env.MONGODB_URI, {
+        serverSelectionTimeoutMS: 5000,
+    }).then((db) => {
+        console.info("MongoDB connected");
+        return db;
+    }).catch((error) => {
+        connectionPromise = null;
+        console.error("MongoDB connection failed:", error.message);
+        throw new DatabaseUnavailableError();
+    });
+
+    return connectionPromise;
 };
 
 export default connectDB;

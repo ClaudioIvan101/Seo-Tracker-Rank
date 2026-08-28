@@ -19,19 +19,19 @@ export default function Hero() {
                     <div className="absolute bg-primary size-2 rounded-full animate-ping"></div>
                     <div className="bg-primary size-1.5 rounded-full"></div>
                 </div>
-                Impulsados por IA
+                Auditoría técnica SEO
             </div>
             <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold leading-tight mb-6 text-foreground" style={{ letterSpacing: '-0.02em', lineHeight: '1.05' }}>
-                Analiza y Mejora tus <span className="gradient-text">Posiciones SEO</span>
+                Entendé el estado <span className="gradient-text">SEO de tu sitio</span>
             </h1>
-            <p className="text-[17px] text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">Obtén auditorías SEO instantáneas con IA para cualquier sitio web. Descubre problemas técnicos, optimiza el rendimiento y supera a tu competencia.</p>
+            <p className="text-[17px] text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">Auditá páginas de tu proyecto, detectá problemas técnicos y recibí recomendaciones claras para mejorar.</p>
 
             {/* URL Input Bar */}
             <form onSubmit={handleQuickAnalyze} className="max-w-2xl mx-auto relative">
                 <div className="bg-card border border-border rounded-full px-2 py-1.5 flex items-center gap-2" style={{ boxShadow: 'var(--shadow)' }}>
                     <div className="flex items-center gap-2 flex-1 px-3">
                         <SearchIcon size={16} className="text-muted-foreground shrink-0" />
-                        <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Ingresa la URL de la web (ej. miempresa.com)" className="w-full bg-transparent text-foreground placeholder-muted-foreground outline-none text-[15px] py-2" id="hero-url-input" />
+                        <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="URL de una página de tu proyecto" className="w-full bg-transparent text-foreground placeholder-muted-foreground outline-none text-[15px] py-2" id="hero-url-input" />
                     </div>
 
                     <button type="submit" className="bg-primary px-5 py-2.5 rounded-full text-white text-[15px] font-medium hover:bg-primary-dark transition-colors shrink-0 flex items-center gap-2" id="hero-analyze-btn">
@@ -41,7 +41,7 @@ export default function Hero() {
                 </div>
             </form>
 
-            <p className="text-muted-foreground text-[13px] mt-6">Gratis — Sin tarjeta de crédito requerida • 5 análisis por día</p>
+            <p className="text-muted-foreground text-[13px] mt-6">Empezá gratis — Sin tarjeta de crédito requerida</p>
 
             {/* Animated Wave */}
             <div className="absolute bottom-0 left-0 w-full overflow-hidden pointer-events-none -z-1">

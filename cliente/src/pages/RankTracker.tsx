@@ -33,15 +33,20 @@ export default function RankTracker() {
     const [searchQuery, setSearchQuery] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
     const [sortBy, setSortBy] = useState("newest");
+    const [error, setError] = useState("");
 
     const fetchKeywords = async () => {
         try {
+            setError("");
             const res = await api.get("/api/rank/list");
             if (res.data.success) {
                 setKeywords(res.data.keywords);
+            } else {
+                setError(res.data.message || "No pudimos cargar las palabras clave rastreadas.");
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error fetching keywords", error);
+            setError(error.response?.data?.message || "No pudimos cargar las palabras clave rastreadas.");
         } finally {
             setLoading(false);
         }
@@ -55,6 +60,7 @@ export default function RankTracker() {
         }
         setAdding(true);
         setAddError("");
+        setError("");
         try {
             const res = await api.post("/api/rank/add", {
                 keyword: newKeyword.trim(),
@@ -118,6 +124,7 @@ export default function RankTracker() {
             }
         } catch (error: any) {
             console.error("Error refreshing keyword", error);
+            setError(error.response?.data?.message || "No pudimos actualizar la posición de esta palabra clave.");
         } finally {
             setRefreshing(null);
         }
@@ -133,6 +140,7 @@ export default function RankTracker() {
             }
         } catch (error: any) {
             console.error("Error deleting keyword", error);
+            setError(error.response?.data?.message || "No pudimos eliminar esta palabra clave.");
         } finally {
             setDeleting(null);
         }
@@ -147,6 +155,7 @@ export default function RankTracker() {
             }
         } catch (error: any) {
             console.error("Error toggling keyword", error);
+            setError(error.response?.data?.message || "No pudimos cambiar el estado del seguimiento.");
         }
     };
 
@@ -211,6 +220,13 @@ export default function RankTracker() {
                         Rastrear Palabra Clave
                     </button>
                 </div>
+
+                {error && (
+                    <div className="mb-6 px-4 py-3 severity-critical text-[15px] flex items-center gap-2" style={{ borderRadius: 'var(--radius-md)' }}>
+                        <AlertCircle size={18} className="shrink-0" />
+                        {error}
+                    </div>
+                )}
 
                 {/* Filters Row */}
                 <div className="mb-6 flex flex-col md:flex-row gap-3" style={{ animationDelay: "100ms" }}>

@@ -17,6 +17,7 @@ const normalizeMetaData = (metaData = {}) => ({
     twitterCard: stringValue(metaData.twitterCard),
     viewport: stringValue(metaData.viewport),
     charset: stringValue(metaData.charset),
+    xRobotsTag: stringValue(metaData.xRobotsTag),
 });
 
 const normalizeHeadings = (headings = {}) => ({
@@ -133,7 +134,7 @@ export const extractPageSnapshot = async ({ page, requestedUrl, response, loadTi
         };
     });
 
-    return normalizePageSnapshot({
+    const snapshot = normalizePageSnapshot({
         requestedUrl,
         finalUrl: page.url(),
         httpStatus: response?.status() || 0,
@@ -141,4 +142,6 @@ export const extractPageSnapshot = async ({ page, requestedUrl, response, loadTi
         loadTime,
         rawSnapshot,
     });
+    snapshot.metaData.xRobotsTag = response?.headers()?.["x-robots-tag"] || "";
+    return snapshot;
 };

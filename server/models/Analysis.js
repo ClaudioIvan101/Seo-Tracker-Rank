@@ -1,8 +1,10 @@
 import mongoose from "mongoose";
 
 const issueSchema = new mongoose.Schema({
+    code: { type: String },
     severity: { type: String, enum: ["critical", "warning", "info"], required: true },
     message: { type: String, required: true },
+    evidence: { type: String },
     selector: { type: String },
     category: { type: String, required: true },
     recommendation: { type: String, required: true },

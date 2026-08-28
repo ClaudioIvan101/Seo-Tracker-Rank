@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
-import { Search, BarChart3, History, LogOut, Menu, X, Target, Sun, Moon, ChartNoAxesColumnIcon } from "lucide-react";
+import { Search, BarChart3, History, LogOut, Menu, X, Sun, Moon, ChartNoAxesColumnIcon, FileSearch, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useAppContext } from "../context/AppContext";
 
@@ -21,7 +21,8 @@ export default function Navbar() {
     const navLinks = [
         { path: "/dashboard", label: "Panel", icon: <BarChart3 size={18} /> },
         { path: "/analyze", label: "Analizar", icon: <Search size={18} /> },
-        { path: "/rank-tracker", label: "Rastreador", icon: <Target size={18} /> },
+        { path: "/seo", label: "SEO", icon: <FileSearch size={18} /> },
+        { path: "/ai-visibility", label: "IA", icon: <Sparkles size={18} /> },
         { path: "/history", label: "Historial", icon: <History size={18} /> },
     ];
 

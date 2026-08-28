@@ -7,10 +7,14 @@ import Dashboard from "./pages/Dashboard";
 import Analyze from "./pages/Analyze";
 import Report from "./pages/Report";
 import History from "./pages/History";
-import RankTracker from "./pages/RankTracker";
-import RankDetail from "./pages/RankDetail";
 import BillingSuccess from "./pages/BillingSuccess";
 import Onboarding from "./pages/Onboarding";
+import SiteAudit from "./pages/SiteAudit";
+import SiteAuditPage from "./pages/SiteAuditPage";
+import SeoRankings from "./pages/SeoRankings";
+import SeoGoogle from "./pages/SeoGoogle";
+import AiVisibility from "./pages/AiVisibility";
+import AiVisibilityRun from "./pages/AiVisibilityRun";
 import { Toaster } from "react-hot-toast";
 import { useAppContext } from "./context/AppContext";
 
@@ -36,8 +40,15 @@ export default function App() {
                     <Route path="/analyze" element={<Analyze />} />
                     <Route path="/report/:id" element={<Report />} />
                     <Route path="/history" element={<History />} />
-                    <Route path="/rank-tracker" element={<RankTracker />} />
-                    <Route path="/rank/:id" element={<RankDetail />} />
+                    <Route path="/seo" element={<SiteAudit />} />
+                    <Route path="/seo/rankings" element={<SeoRankings />} />
+                    <Route path="/seo/google" element={<SeoGoogle />} />
+                    <Route path="/ai-visibility" element={<AiVisibility />} />
+                    <Route path="/ai-visibility/:runId" element={<AiVisibilityRun />} />
+                    <Route path="/seo/:runId" element={<SiteAudit />} />
+                    <Route path="/seo/:runId/pages/:pageId" element={<SiteAuditPage />} />
+                    <Route path="/rank-tracker" element={<Navigate to="/dashboard" replace />} />
+                    <Route path="/rank/:id" element={<Navigate to="/dashboard" replace />} />
                 </Route>
             </Routes>
         </>

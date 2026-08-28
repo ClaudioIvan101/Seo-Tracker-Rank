@@ -1,4 +1,4 @@
-import type { AxiosInstance } from "axios";
+import type { AxiosError, AxiosInstance } from "axios";
 import axios from "axios";
 import { createContext, useState, useEffect, useContext } from "react";
 
@@ -29,12 +29,23 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-const BACKEND_URL =
-    import.meta.env.VITE_BACKEND_URL && !import.meta.env.VITE_BACKEND_URL.includes("-jdtdbpk84-")
-        ? import.meta.env.VITE_BACKEND_URL
-        : import.meta.env.PROD
-        ? "https://seo-track-server.vercel.app"
-        : "http://localhost:5000";
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || (import.meta.env.DEV ? "http://localhost:5000" : "");
+
+export const getApiErrorMessage = (error: unknown, fallback = "No pudimos completar la solicitud. Intentá nuevamente.") => {
+    const axiosError = error as AxiosError<{ message?: string; error?: { code?: string } }>;
+    const code = axiosError.response?.data?.error?.code;
+
+    if (code === "DATABASE_UNAVAILABLE") return "La base de datos no está disponible. Intentá nuevamente en unos minutos.";
+    if (code === "FEATURE_UNAVAILABLE") return "Esta función está temporalmente deshabilitada mientras actualizamos su fuente de datos.";
+    if (code === "AUTH_REQUIRED" || code === "AUTH_INVALID") return "Tu sesión venció. Iniciá sesión nuevamente.";
+    if (axiosError.response?.data?.message) return axiosError.response.data.message;
+    if (!axiosError.response) {
+        return BACKEND_URL
+            ? "No pudimos conectar con el servidor. Verificá tu conexión e intentá nuevamente."
+            : "Falta configurar VITE_BACKEND_URL para esta versión de la aplicación.";
+    }
+    return fallback;
+};
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
@@ -53,6 +64,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     // update axios headers when token changes
     api.interceptors.request.use((config) => {
+        if (!BACKEND_URL) {
+            return Promise.reject(new Error("VITE_BACKEND_URL no está configurada"));
+        }
         const currentToken = localStorage.getItem("token") || token;
         if (currentToken) {
             config.headers["Authorization"] = `Bearer ${currentToken}`;
@@ -71,8 +85,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 return { success: true };
             }
             return { success: false, message: res.data.message || "Error al iniciar sesión" };
-        } catch (err: any) {
-            const message = err.response?.data?.message || "Error al conectar con el servidor";
+        } catch (err) {
+            const message = getApiErrorMessage(err, "No pudimos iniciar sesión.");
             setError(message);
             return { success: false, message };
         }
@@ -96,8 +110,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 return { success: true };
             }
             return { success: false, message: res.data.message || "Error al registrarse" };
-        } catch (err: any) {
-            const message = err.response?.data?.message || "Error al conectar con el servidor";
+        } catch (err) {
+            const message = getApiErrorMessage(err, "No pudimos crear tu cuenta.");
             setError(message);
             return { success: false, message };
         }
@@ -114,9 +128,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             if (res.data.success && res.data.user) {
                 setUser(res.data.user);
             }
-        } catch (err) {
-            console.error("Error loading user:", err);
-            logout();
+        } catch (err: any) {
+            const status = err?.response?.status;
+            if (status === 401) {
+                logout();
+            } else {
+                setError(getApiErrorMessage(err, "No pudimos recuperar tu sesión."));
+            }
         } finally {
             setLoading(false);
         }

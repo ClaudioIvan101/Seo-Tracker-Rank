@@ -4,7 +4,7 @@ import ScoreGauge from "../components/ScoreGauge";
 import IssueCard from "../components/IssueCard";
 import { ArrowLeft, Globe, Clock, FileText, Image, Link2, Heading, Tag, AlertCircle, ExternalLink, Type, Search } from "lucide-react";
 
-import { useAppContext } from "../context/AppContext";
+import { getApiErrorMessage, useAppContext } from "../context/AppContext";
 
 interface AnalysisData {
     _id: string;
@@ -59,7 +59,7 @@ interface AnalysisData {
         withAlt: number;
     };
     keywords: { word: string; count: number; density: number }[];
-    issues: { severity: string; category: string; message: string; recommendation: string }[];
+    issues: { code?: string; severity: string; category: string; message: string; evidence?: string; recommendation: string }[];
     issueSummary?: { critical: number; warning: number; info: number };
 }
 
@@ -92,9 +92,9 @@ export default function Report() {
                 setError(res.data.message || "Failed to load analysis");
                 setLoading(false);
             }
-        } catch (error: any) {
+        } catch (error) {
             console.error("Error fetching analysis:", error);
-            setError(error?.response?.data?.message || error.message || "Failed to load report");
+            setError(getApiErrorMessage(error, "No pudimos cargar el reporte."));
             setLoading(false);
         }
     };
@@ -478,7 +478,7 @@ export default function Report() {
                                         <span className="font-bold text-foreground">{Math.round(analysis.pageSize / 1024)} KB</span>
                                     </div>
                                     <div className="flex justify-between items-center p-3 bg-muted/50 border border-border rounded-xl">
-                                        <span className="text-sm text-muted-foreground">Tiempo de Carga</span>
+                                        <span className="text-sm text-muted-foreground">Carga observada</span>
                                         <span className={`font-bold ${analysis.loadTime < 3000 ? "score-good" : analysis.loadTime < 5000 ? "score-medium" : "score-poor"}`}>{(analysis.loadTime / 1000).toFixed(2)}s</span>
                                     </div>
                                     <div className="flex justify-between items-center p-3 bg-muted/50 border border-border rounded-xl">
@@ -495,6 +495,8 @@ export default function Report() {
                                     </div>
                                 </div>
                             </div>
+
+                            <p className="mt-4 text-xs text-muted-foreground">La carga observada y el tamaño renderizado no reemplazan métricas Core Web Vitals.</p>
 
                             <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
                                 <h3 className="text-lg font-semibold text-foreground mb-4">Jerarquía de Encabezados</h3>

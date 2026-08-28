@@ -1,4 +1,5 @@
 import Analysis from "../models/Analysis.js";
+import { evaluateAuditRules } from "./auditRulesService.js";
 import { transitionAnalysis } from "./analysisLifecycleService.js";
 import { scrapeUrl } from "./scraperService.js";
 
@@ -30,6 +31,12 @@ export const runInitialPageAnalysis = async ({ analysisId }) => {
         analysis.wordCount = snapshot.wordCount;
         analysis.pagesDiscovered = 1;
         analysis.pagesAudited = 1;
+        const scoring = evaluateAuditRules(snapshot);
+        analysis.overallScore = scoring.overallScore;
+        analysis.categories = scoring.categories;
+        analysis.issues = scoring.issues;
+        analysis.issueSummary = scoring.issueSummary;
+        analysis.scoringStatus = "completed";
         transitionAnalysis(analysis, "completed");
         await analysis.save();
     } catch (error) {

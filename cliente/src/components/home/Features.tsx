@@ -9,7 +9,7 @@ export default function Features() {
                     <h2 className="font-display text-3xl sm:text-4xl font-semibold mb-8 text-foreground" style={{ letterSpacing: '-0.015em' }}>
                         Todo lo que necesitas para <span className="gradient-text">posicionarte mejor</span>
                     </h2>
-                    <p className="text-muted-foreground max-w-lg mx-auto text-[16px]">Auditoría y optimización SEO integral impulsada por renderizado de navegador e inteligencia artificial.</p>
+                    <p className="text-muted-foreground max-w-lg mx-auto text-[16px]">Auditoría técnica de páginas con señales verificables e incidencias accionables.</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-7">
                     {homeFeaturesData.map((f: any) => (

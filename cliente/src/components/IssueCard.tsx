@@ -2,9 +2,11 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp, AlertTriangle, AlertCircle, Info } from "lucide-react";
 
 interface Issue {
+    code?: string;
     severity: string;
     category: string;
     message: string;
+    evidence?: string;
     recommendation: string;
 }
 
@@ -50,6 +52,9 @@ export default function IssueCard({ issue }: { issue: Issue }) {
                         <span className="text-primary text-[15px] mt-0.5">💡</span>
                         <p className="text-[15px] text-muted-foreground leading-relaxed">{issue.recommendation}</p>
                     </div>
+                    {issue.evidence && (
+                        <p className="mt-3 text-[12px] text-muted-foreground break-all">Detectado: {issue.evidence}</p>
+                    )}
                 </div>
             )}
         </div>

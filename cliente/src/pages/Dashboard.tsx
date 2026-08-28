@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SearchIcon, ArrowRightIcon, BarChart3Icon, GlobeIcon, TrendingUpIcon } from "lucide-react";
 import AnalysesCard from "../components/AnalysesCard";
-import { useAppContext } from "../context/AppContext";
+import { getApiErrorMessage, useAppContext } from "../context/AppContext";
 
 interface AnalysisSummary {
     _id: string;
@@ -26,6 +26,7 @@ export default function Dashboard() {
     const [analyses, setAnalyses] = useState<AnalysisSummary[]>([]);
     const [loading, setLoading] = useState(true);
     const [projectName, setProjectName] = useState("");
+    const [loadError, setLoadError] = useState("");
 
     const fetchRecent = async (projectId: string) => {
         try {
@@ -34,7 +35,7 @@ export default function Dashboard() {
                 setAnalyses(res.data.analyses);
             }
         } catch (error) {
-            console.log(error);
+            setLoadError(getApiErrorMessage(error, "No pudimos cargar los análisis recientes."));
         } finally {
             setLoading(false);
         }
@@ -72,7 +73,7 @@ export default function Dashboard() {
                 setProjectName(project.domain);
                 await fetchRecent(project._id);
             } catch (error) {
-                console.error(error);
+                setLoadError(getApiErrorMessage(error, "No pudimos cargar tu proyecto."));
                 setLoading(false);
             }
         };
@@ -96,7 +97,7 @@ export default function Dashboard() {
                     <div className="border border-border rounded-full p-2 flex items-center gap-2 max-w-2xl" style={{ boxShadow: 'var(--shadow-sm)' }}>
                         <div className="flex items-center gap-3 flex-1 px-3">
                             <SearchIcon size={20} className="text-muted-foreground shrink-0" />
-                            <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Ingresa una URL para analizar..." className="w-full bg-transparent text-foreground placeholder-muted-foreground outline-none text-[15px] py-3" id="dashboard-url-input" />
+                            <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Ingresá una URL de tu proyecto..." className="w-full bg-transparent text-foreground placeholder-muted-foreground outline-none text-[15px] py-3" id="dashboard-url-input" />
                         </div>
                         <button type="submit" className="bg-primary px-5 py-3 rounded-full text-white text-[15px] font-medium hover:bg-primary-dark transition-colors shrink-0 flex items-center gap-2" id="dashboard-analyze-btn">
                             Analizar
@@ -130,8 +131,8 @@ export default function Dashboard() {
                             <BarChart3Icon size={22} />
                         </div>
                         <div>
-                            <p className="text-2xl font-bold text-foreground font-display">{user?.plan === "free" ? `${5 - (user?.analysisCount || 0)}` : "∞"}</p>
-                            <p className="text-[13px] text-muted-foreground">Análisis Disponibles Hoy</p>
+                            <p className="text-2xl font-bold text-foreground font-display capitalize">{user?.plan || "free"}</p>
+                            <p className="text-[13px] text-muted-foreground">Plan actual</p>
                         </div>
                     </div>
                 </div>
@@ -147,7 +148,11 @@ export default function Dashboard() {
                         )}
                     </div>
 
-                    {loading ? (
+                    {loadError ? (
+                        <div className="glass p-8 text-center">
+                            <p className="text-[15px] text-danger">{loadError}</p>
+                        </div>
+                    ) : loading ? (
                         <div className="flex items-center justify-center py-30">
                             <div className="size-7 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                         </div>

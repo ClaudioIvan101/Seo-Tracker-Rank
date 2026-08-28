@@ -1,16 +1,17 @@
 import express from "express";
 import { auth } from "../middleware/auth.js";
-import { addKeyword, deleteTrackedKeyword, getKeywords, getKeyword, refreshKeyword, toggleTracking } from "../controllers/rankController.js";
+import { sendApiError } from "../utils/apiResponse.js";
 
 const rankRouter = express.Router();
 
-rankRouter.post("/add", auth, addKeyword);
-rankRouter.get("/list", auth, getKeywords);
-rankRouter.get("/:id", auth, getKeyword);
-rankRouter.post("/:id/refresh", auth, refreshKeyword);
-rankRouter.post("/:id/toggle", auth, toggleTracking);
-rankRouter.put("/:id/toggle", auth, toggleTracking);
-rankRouter.delete("/:id", auth, deleteTrackedKeyword);
-rankRouter.delete("/:id/delete", auth, deleteTrackedKeyword);
+// Historic KeywordTracking documents are deliberately preserved. The prior
+// implementation scraped Google directly, which is not a reliable data source
+// for the MVP. Block 6 will replace it with a compliant provider and a new UI.
+rankRouter.use(auth);
+rankRouter.use((req, res) => sendApiError(req, res, {
+    status: 410,
+    code: "FEATURE_UNAVAILABLE",
+    message: "El rastreador de rankings está temporalmente deshabilitado mientras migramos a una fuente de datos confiable.",
+}));
 
 export default rankRouter;

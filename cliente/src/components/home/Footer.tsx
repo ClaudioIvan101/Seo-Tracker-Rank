@@ -13,7 +13,7 @@ export default function Footer() {
                             <ChartNoAxesColumnIcon className="text-primary" size={20} />
                             <span className="text-xl font-semibold font-display">Rankora</span>
                         </div>
-                        <p className="text-[15px] text-muted-foreground mb-6 w-5/6">Optimiza tu sitio web para los motores de búsqueda con análisis impulsados por IA y seguimiento en tiempo real.</p>
+                        <p className="text-[15px] text-muted-foreground mb-6 w-5/6">Mejorá el SEO técnico de tu sitio con auditorías de páginas e incidencias claras.</p>
                         <div className="flex items-center gap-4">
                             <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
                                 <SiX size={18} />

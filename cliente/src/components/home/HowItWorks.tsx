@@ -8,7 +8,7 @@ export default function HowItWorks() {
                 <h2 className="font-display text-3xl sm:text-4xl font-semibold mb-6 text-foreground" style={{ letterSpacing: '-0.015em' }}>
                     Cómo <span className="gradient-text">Funciona</span>
                 </h2>
-                <p className="text-muted-foreground max-w-xl mx-auto text-[16px]">Rankora utiliza automatización de navegación avanzada e inteligencia artificial para simular usuarios reales y generar insights SEO precisos.</p>
+                <p className="text-muted-foreground max-w-xl mx-auto text-[16px]">Rankora audita páginas de tu proyecto y transforma señales técnicas en incidencias accionables.</p>
             </div>
 
             <div className="relative grid grid-cols-1 md:grid-cols-3 gap-8">

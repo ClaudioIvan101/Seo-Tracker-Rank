@@ -5,12 +5,12 @@ export const homeFeaturesData = [
     {
         icon: <BarChart3Icon size={28} />,
         title: "Puntuación SEO",
-        desc: "Obtén un score SEO integral analizando más de 50 factores de posicionamiento con IA.",
+        desc: "Obtén un puntaje SEO basado en señales técnicas verificables de la página.",
     },
     {
         icon: <ZapIcon size={28} />,
         title: "Rendimiento y Velocidad",
-        desc: "Analiza tiempos de carga, peso de página y Core Web Vitals para maximizar tu velocidad.",
+        desc: "Observa carga, peso de página y señales de rendimiento de la auditoría actual.",
     },
     {
         icon: <ShieldIcon size={28} />,
@@ -24,13 +24,13 @@ export const homeFeaturesData = [
     },
     {
         icon: <TargetIcon size={28} />,
-        title: "Análisis de Keywords",
-        desc: "Descubre tus palabras clave principales, densidad y oportunidades de optimización.",
+        title: "Contenido de la página",
+        desc: "Revisa texto visible, encabezados y señales básicas de contenido para encontrar mejoras.",
     },
     {
         icon: <TrendingUpIcon size={28} />,
         title: "Recomendaciones Claras",
-        desc: "Recibe un plan de acción priorizado para escalar puestos en los resultados de Google.",
+        desc: "Recibe incidencias y recomendaciones técnicas claras para priorizar mejoras.",
     },
 ];
 
@@ -39,13 +39,13 @@ export const homeHowItWorksData = [
         num: "01",
         icon: <GlobeIcon size={24} />,
         title: "Ingresa tu URL",
-        desc: "Pega la dirección de cualquier sitio web en el analizador.",
+        desc: "Pega una dirección del dominio que configuraste en tu proyecto.",
     },
     {
         num: "02",
         icon: <FileSearchIcon size={24} />,
-        title: "La IA Escanea tu Web",
-        desc: "BrowserBase inspecciona tu página y Gemini AI analiza cada factor SEO.",
+        title: "Auditamos la página",
+        desc: "Extraemos señales técnicas y aplicamos reglas SEO verificables.",
     },
     {
         num: "03",

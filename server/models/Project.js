@@ -11,6 +11,11 @@ const projectSchema = new mongoose.Schema({
     domain: { type: String, required: true, trim: true, lowercase: true },
     country: { type: String, required: true, uppercase: true, default: "AR", maxlength: 2 },
     language: { type: String, required: true, lowercase: true, default: "es", maxlength: 10 },
+    searchSettings: {
+        locationName: { type: String, trim: true, default: "Argentina", maxlength: 120 },
+        languageCode: { type: String, trim: true, lowercase: true, default: "es", maxlength: 10 },
+        device: { type: String, enum: ["desktop", "mobile"], default: "desktop" },
+    },
     competitors: { type: [competitorSchema], default: [] },
 }, { timestamps: true });
 
