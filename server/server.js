@@ -19,7 +19,9 @@ import gscRouter from "./modules/google-search-console/gscRoutes.js";
 import aiVisibilityRouter from "./modules/ai-visibility/aiVisibilityRoutes.js";
 import opportunityRouter from "./modules/opportunities/opportunityRoutes.js";
 import competitorRouter from "./modules/competitors/competitorRoutes.js";
+import overviewRouter from "./modules/overview/overviewRoutes.js";
 import { sendApiError } from "./utils/apiResponse.js";
+
 
 const app = express();
 
@@ -82,8 +84,10 @@ app.use('/api/google-search-console', gscRouter);
 app.use('/api/ai-visibility', aiVisibilityRouter);
 app.use('/api/opportunities', opportunityRouter);
 app.use('/api/competitors', competitorRouter);
+app.use('/api/overview', overviewRouter);
 
 app.use((req, res) => sendApiError(req, res, {
+
     status: 404,
     code: "NOT_FOUND",
     message: "El endpoint solicitado no existe.",
