@@ -19,7 +19,7 @@ export const parseRankingResponse = ({ body, targetDomain }) => {
         throw new Error(task?.status_message || "DataForSEO did not return a usable ranking result");
     }
     const result = task.result?.[0] || {};
-    const organicItems = (result.items || []).filter((item) => item.type === "organic");
+    const organicItems = (result.items || []).filter((item) => item.type === "organic" || item.type === "featured_snippet");
     const match = organicItems.find((item) => {
         try {
             return normalizeHost(new URL(item.url).hostname) === normalizeHost(targetDomain);
@@ -27,15 +27,34 @@ export const parseRankingResponse = ({ body, targetDomain }) => {
             return false;
         }
     });
+
+    const topLeaders = organicItems.slice(0, 10).map((item, idx) => {
+        let domain = "";
+        try {
+            domain = item.domain || (item.url ? normalizeHost(new URL(item.url).hostname) : "");
+        } catch {
+            domain = "";
+        }
+        return {
+            position: item.rank_absolute || item.rank_group || idx + 1,
+            title: item.title || "",
+            url: item.url || "",
+            domain,
+            description: item.description || item.snippet || "",
+        };
+    });
+
     return {
         position: match?.rank_absolute || match?.rank_group || null,
         resultUrl: match?.url || "",
         resultTitle: match?.title || "",
         resultDomain: match ? normalizeHost(new URL(match.url).hostname) : "",
         resultType: match?.type || "organic",
+        topLeaders,
         providerCost: Number.isFinite(task.cost) ? task.cost : null,
     };
 };
+
 
 export const parseAiOverviewResponse = ({ body }) => {
     const task = body?.tasks?.[0];

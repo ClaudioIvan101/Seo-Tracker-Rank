@@ -77,10 +77,13 @@ export const rankingResponse = (keyword, snapshot = null) => ({
         position: snapshot.position,
         resultUrl: snapshot.resultUrl,
         resultTitle: snapshot.resultTitle,
+        resultDomain: snapshot.resultDomain,
+        topLeaders: snapshot.topLeaders || [],
         source: snapshot.source,
         capturedAt: snapshot.capturedAt,
         searchSettings: snapshot.searchSettings,
     } : null,
 });
+
 
 export const createRunKey = (keywordId) => crypto.createHash("sha256").update(`ranking:${keywordId}`).digest("hex");
