@@ -1,21 +1,62 @@
+import { GoogleGenAI } from "@google/genai";
 import { createProviderError, normalizeCitations } from "./providerContract.js";
 
-const getGeminiText = (body) => body.output_text || body.candidates?.flatMap((candidate) => candidate.content?.parts || []).map((part) => part.text || "").join("\n") || "";
-
 export const runGeminiVisibilityQuery = async ({ prompt }) => {
-    if (!process.env.GEMINI_API_KEY) throw createProviderError("gemini");
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey || apiKey.startsWith("AQ.")) {
+        console.error("[GeminiProvider] No valid GEMINI_API_KEY found.");
+        throw createProviderError("gemini");
+    }
+
     const model = process.env.GEMINI_GEO_MODEL || "gemini-2.5-flash";
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-        method: "POST",
-        headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ model, input: prompt, tools: [{ type: "google_search" }] }),
-    });
-    const body = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(body?.error?.message || `Gemini request failed (${response.status})`);
-    const chunks = body?.grounding_metadata?.grounding_chunks || body?.groundingMetadata?.groundingChunks || [];
-    return {
-        provider: "gemini", model: body.model || model, providerRequestId: body.id || "", text: getGeminiText(body),
-        citations: normalizeCitations(chunks.map((chunk) => chunk.web || chunk)),
-        usage: { inputTokens: body.usage_metadata?.prompt_token_count ?? null, outputTokens: body.usage_metadata?.candidates_token_count ?? null, totalTokens: body.usage_metadata?.total_token_count ?? null, cost: null }, raw: body,
-    };
+    console.log(`[GeminiProvider] Querying Gemini model="${model}" with prompt: "${prompt}"`);
+
+    try {
+        const ai = new GoogleGenAI({ apiKey });
+        const response = await ai.models.generateContent({
+            model,
+            contents: prompt,
+            config: {
+                tools: [{ googleSearch: {} }],
+            },
+        });
+
+        const candidate = response.candidates?.[0];
+        const text = (typeof response.text === "function" ? response.text() : response.text) ||
+            candidate?.content?.parts?.map((p) => p.text || "").join("\n") || "";
+
+        const groundingMetadata = candidate?.groundingMetadata || {};
+        const groundingChunks = groundingMetadata.groundingChunks || [];
+
+        const rawCitations = groundingChunks.map((chunk) => {
+            if (chunk.web) {
+                return {
+                    url: chunk.web.uri,
+                    title: chunk.web.title,
+                };
+            }
+            return chunk;
+        });
+
+        const citations = normalizeCitations(rawCitations);
+        console.log(`[GeminiProvider] Success. Response length: ${text.length}, citations count: ${citations.length}`);
+
+        return {
+            provider: "gemini",
+            model,
+            providerRequestId: "",
+            text,
+            citations,
+            usage: {
+                inputTokens: response.usageMetadata?.promptTokenCount ?? null,
+                outputTokens: response.usageMetadata?.candidatesTokenCount ?? null,
+                totalTokens: response.usageMetadata?.totalTokenCount ?? null,
+                cost: null,
+            },
+            raw: response,
+        };
+    } catch (error) {
+        console.error(`[GeminiProvider] Request failed:`, error.message);
+        throw new Error(error.message || "Gemini request failed");
+    }
 };

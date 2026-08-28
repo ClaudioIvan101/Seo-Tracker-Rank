@@ -5,9 +5,10 @@ export const configuredProviders = () => PROVIDERS.filter((provider) => {
         return Boolean(process.env.DATAFORSEO_LOGIN && process.env.DATAFORSEO_PASSWORD);
     }
     if (provider === "openai") return Boolean(process.env.OPENAI_API_KEY);
-    if (provider === "gemini") return Boolean(process.env.GEMINI_API_KEY);
+    if (provider === "gemini") return Boolean(process.env.GEMINI_API_KEY && !process.env.GEMINI_API_KEY.trim().startsWith("AQ."));
     return Boolean(process.env.PERPLEXITY_API_KEY);
 });
+
 
 export const normalizeCitations = (citations = []) => citations.flatMap((citation) => {
     const url = typeof citation === "string"
