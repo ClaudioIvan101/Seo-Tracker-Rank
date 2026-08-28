@@ -22,10 +22,11 @@ export default function Navbar() {
         { path: "/dashboard", label: "Panel", icon: <BarChart3 size={18} /> },
         { path: "/opportunities", label: "Oportunidades", icon: <Flame size={18} /> },
         { path: "/seo", label: "SEO", icon: <FileSearch size={18} /> },
-        { path: "/ai-visibility", label: "GEO / IA", icon: <Sparkles size={18} /> },
+        { path: "/ai-visibility", label: "GEO", icon: <Sparkles size={18} /> },
         { path: "/competitors", label: "Competidores", icon: <Users2 size={18} /> },
         { path: "/history", label: "Historial", icon: <History size={18} /> },
     ];
+
 
     return (
         <nav className="fixed top-0 w-full z-50 border-b border-border" style={{ background: 'var(--nav-bg)', backdropFilter: 'saturate(180%) blur(20px)', WebkitBackdropFilter: 'saturate(180%) blur(20px)' }}>
