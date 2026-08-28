@@ -132,10 +132,9 @@ body {
     color: #fff;
 }
 
+/* The interface keeps its controls visually stable when clicked or tabbed to. */
 :focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 3px;
-    border-radius: 6px;
+    outline: none;
 }
 
 button {

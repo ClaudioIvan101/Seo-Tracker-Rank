@@ -10,8 +10,21 @@ const issueSchema = new mongoose.Schema({
 
 const analysisSchema = new mongoose.Schema({
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    projectId: { type: mongoose.Schema.Types.ObjectId, ref: "Project", default: null, index: true },
     url: { type: String, required: true },
+    finalUrl: { type: String, default: "" },
+    httpStatus: { type: Number, min: 0, default: 0 },
+    contentType: { type: String, default: "" },
+    scope: { type: String, enum: ["page", "site"], default: "page", required: true },
+    pagesDiscovered: { type: Number, min: 0, default: 0 },
+    pagesAudited: { type: Number, min: 0, default: 0 },
+    issueSummary: {
+        critical: { type: Number, min: 0, default: 0 },
+        warning: { type: Number, min: 0, default: 0 },
+        info: { type: Number, min: 0, default: 0 },
+    },
     overallScore: { type: Number, min: 0, max: 100, default: 0 },
+    scoringStatus: { type: String, enum: ["pending", "completed"], default: null },
     categories: {
         seo: { type: Number, default: 0 },
         performance: { type: Number, default: 0 },
@@ -48,8 +61,7 @@ const analysisSchema = new mongoose.Schema({
     links: {
         internal: { type: Number, default: 0 },
         external: { type: Number, default: 0 },
-        broken: { type: Number, default: 0 },
-        linksCount: { type: Number, default: 0 }
+        total: { type: Number, default: 0 },
     },
     images: {
         missingAlt: { type: Number, default: 0 },
@@ -67,9 +79,13 @@ const analysisSchema = new mongoose.Schema({
     loadTime: { type: Number, default: 0 },
     pageSize: { type: Number, default: 0 },
     wordCount: { type: Number, default: 0 },
-    status: { type: String, enum: ["pending", "processing", "completed", "failed"], default: "pending" },
+    status: { type: String, enum: ["queued", "running", "completed", "failed"], default: "queued" },
+    startedAt: { type: Date, default: null },
+    completedAt: { type: Date, default: null },
     error: { type: String, default: "" }
 }, { timestamps: true });
+
+analysisSchema.index({ userId: 1, projectId: 1, createdAt: -1 });
 
 const Analysis = mongoose.model("Analysis", analysisSchema);
 export { Analysis };

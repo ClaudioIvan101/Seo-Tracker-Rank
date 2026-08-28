@@ -7,7 +7,8 @@ import { useAppContext } from "../context/AppContext";
 interface AnalysisSummary {
     _id: string;
     url: string;
-    overallScore: number;
+    overallScore: number | null;
+    scoringStatus?: "pending" | "completed" | null;
     status: string;
     createdAt: string;
     categories: {
@@ -24,10 +25,11 @@ export default function Dashboard() {
     const [url, setUrl] = useState("");
     const [analyses, setAnalyses] = useState<AnalysisSummary[]>([]);
     const [loading, setLoading] = useState(true);
+    const [projectName, setProjectName] = useState("");
 
-    const fetchRecent = async () => {
+    const fetchRecent = async (projectId: string) => {
         try {
-            const res = await api.get("/api/analysis/list?limit=6");
+            const res = await api.get(`/api/analysis?limit=6&projectId=${encodeURIComponent(projectId)}`);
             if (res.data.success) {
                 setAnalyses(res.data.analyses);
             }
@@ -45,8 +47,8 @@ export default function Dashboard() {
         }
     };
 
-    const completedAnalyses = analyses.filter((a) => a.status === "completed");
-    const avgScore = completedAnalyses.length ? Math.round(completedAnalyses.reduce((sum, a) => sum + a.overallScore, 0) / completedAnalyses.length) : 0;
+    const completedAnalyses = analyses.filter((a) => a.status === "completed" && a.scoringStatus !== "pending" && typeof a.overallScore === "number");
+    const avgScore = completedAnalyses.length ? Math.round(completedAnalyses.reduce((sum, a) => sum + (a.overallScore || 0), 0) / completedAnalyses.length) : null;
     // const totalIssues = completedAnalyses.length;
 
     const getScoreClass = (s: number) => {
@@ -56,7 +58,26 @@ export default function Dashboard() {
     };
 
     useEffect(() => {
-        (async () => await fetchRecent())();
+        const loadProject = async () => {
+            try {
+                const { data } = await api.get("/api/projects");
+                if (!data.success || !data.projects?.length) {
+                    navigate("/onboarding", { replace: true });
+                    return;
+                }
+
+                const storedId = localStorage.getItem("activeProjectId");
+                const project = data.projects.find((item: { _id: string }) => item._id === storedId) || data.projects[0];
+                localStorage.setItem("activeProjectId", project._id);
+                setProjectName(project.domain);
+                await fetchRecent(project._id);
+            } catch (error) {
+                console.error(error);
+                setLoading(false);
+            }
+        };
+
+        void loadProject();
     }, []);
 
     return (
@@ -67,7 +88,7 @@ export default function Dashboard() {
                     <h1 className="font-display text-2xl sm:text-3xl font-semibold text-foreground mb-1" style={{ letterSpacing: '-0.015em' }}>
                         Bienvenido de nuevo, <span className="gradient-text">{user?.name}</span>
                     </h1>
-                    <p className="text-muted-foreground text-[15px]">Analiza sitios web y optimiza tu posicionamiento SEO.</p>
+                    <p className="text-muted-foreground text-[15px]">{projectName ? `Proyecto: ${projectName}` : "Analiza sitios web y optimiza tu posicionamiento SEO."}</p>
                 </div>
 
                 {/* Quick Analyze */}
@@ -100,7 +121,7 @@ export default function Dashboard() {
                             <TrendingUpIcon size={22} />
                         </div>
                         <div>
-                            <p className={`text-2xl font-bold font-display ${getScoreClass(avgScore)}`}>{avgScore}</p>
+                            <p className={`text-2xl font-bold font-display ${avgScore === null ? "text-muted-foreground" : getScoreClass(avgScore)}`}>{avgScore ?? "—"}</p>
                             <p className="text-[13px] text-muted-foreground">Puntuación Promedio</p>
                         </div>
                     </div>

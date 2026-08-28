@@ -9,9 +9,13 @@ import { useAppContext } from "../context/AppContext";
 interface AnalysisData {
     _id: string;
     url: string;
-    overallScore: number;
+    overallScore: number | null;
+    scoringStatus?: "pending" | "completed" | null;
     status: string;
     createdAt: string;
+    finalUrl?: string;
+    httpStatus?: number;
+    contentType?: string;
     loadTime: number;
     pageSize: number;
     wordCount: number;
@@ -56,6 +60,7 @@ interface AnalysisData {
     };
     keywords: { word: string; count: number; density: number }[];
     issues: { severity: string; category: string; message: string; recommendation: string }[];
+    issueSummary?: { critical: number; warning: number; info: number };
 }
 
 export default function Report() {
@@ -76,7 +81,7 @@ export default function Report() {
                     setLoading(false);
                     return;
                 }
-                if (data.status === "processing" || data.status === "pending") {
+                if (data.status === "queued" || data.status === "running") {
                     // Poll for completion if still in progress
                     setTimeout(fetchAnalysis, 2000);
                     return;
@@ -105,13 +110,6 @@ export default function Report() {
         if (s >= 50) return "score-bg-medium";
         return "score-bg-poor";
     };
-
-    const tabs = [
-        { id: "overview", label: "Resumen General" },
-        { id: "meta", label: "Etiquetas Meta" },
-        { id: "content", label: "Contenido" },
-        { id: "issues", label: "Problemas" },
-    ];
 
     useEffect(() => {
         (async () => await fetchAnalysis())();
@@ -158,10 +156,16 @@ export default function Report() {
         );
     }
 
-    const issues = analysis.issues || [];
-    const criticalCount = issues.filter((i) => i.severity === "critical").length;
-    const warningCount = issues.filter((i) => i.severity === "warning").length;
-    const infoCount = issues.filter((i) => i.severity === "info").length;
+    const criticalCount = analysis.issueSummary?.critical ?? 0;
+    const warningCount = analysis.issueSummary?.warning ?? 0;
+    const infoCount = analysis.issueSummary?.info ?? 0;
+    const hasScore = analysis.scoringStatus !== "pending" && typeof analysis.overallScore === "number";
+    const tabs = [
+        { id: "overview", label: "Resumen General" },
+        { id: "meta", label: "Etiquetas Meta" },
+        { id: "content", label: "Contenido" },
+        ...(hasScore ? [{ id: "issues", label: "Problemas" }] : []),
+    ];
 
     const getHostname = (urlStr: string) => {
         try {
@@ -188,6 +192,9 @@ export default function Report() {
                                     {analysis.url}
                                     <ExternalLink size={12} />
                                 </a>
+                                {analysis.finalUrl && analysis.finalUrl !== analysis.url && (
+                                    <span className="text-xs text-muted-foreground truncate">Destino: {analysis.finalUrl}</span>
+                                )}
                                 <span className="text-xs text-muted-foreground">
                                     {new Date(analysis.createdAt).toLocaleDateString()} a las {new Date(analysis.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                 </span>
@@ -200,11 +207,19 @@ export default function Report() {
                 <div className="bg-card border border-border p-6 sm:p-8 mb-6" style={{ animationDelay: "100ms", borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-sm)' }}>
                     <div className="flex flex-col md:flex-row items-center gap-8">
                         {/* Overall Score */}
-                        <ScoreGauge score={analysis.overallScore} size={160} strokeWidth={12} label="Puntuación General" />
+                        {hasScore ? (
+                            <ScoreGauge score={analysis.overallScore ?? 0} size={160} strokeWidth={12} label="Puntuación General" />
+                        ) : (
+                            <div className="w-40 h-40 rounded-full border border-border bg-muted/30 flex flex-col items-center justify-center text-center px-4">
+                                <p className="text-3xl font-bold font-display text-muted-foreground">—</p>
+                                <p className="text-xs text-muted-foreground mt-1">Puntaje pendiente</p>
+                            </div>
+                        )}
 
                         {/* Category Scores */}
                         <div className="flex-1 w-full">
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            {hasScore ? (
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                                 {[
                                     { label: "SEO", value: analysis.categories?.seo || 0, icon: <Search size={18} /> },
                                     { label: "Rendimiento", value: analysis.categories?.performance || 0, icon: <Clock size={18} /> },
@@ -219,10 +234,15 @@ export default function Report() {
                                         <p className={`text-2xl font-bold font-display ${getScoreClass(cat.value)}`}>{cat.value}</p>
                                     </div>
                                 ))}
-                            </div>
+                                </div>
+                            ) : (
+                                <div className="border border-border bg-muted/30 p-4 text-sm text-muted-foreground" style={{ borderRadius: "var(--radius-md)" }}>
+                                    Se capturaron los datos técnicos de esta página. Las reglas, incidencias y puntuación determinista se agregarán en el Bloque 2.
+                                </div>
+                            )}
 
                             {/* Quick Stats */}
-                            <div className="grid grid-cols-3 gap-3 mt-4">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
                                 <div className="bg-muted/30 border border-border p-3 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
                                     <p className="text-lg font-bold text-primary font-display">{analysis.loadTime}ms</p>
                                     <p className="text-[10px] text-muted-foreground">Tiempo de Carga</p>
@@ -234,6 +254,10 @@ export default function Report() {
                                 <div className="bg-muted/30 border border-border p-3 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
                                     <p className="text-lg font-bold text-primary font-display">{analysis.wordCount.toLocaleString()}</p>
                                     <p className="text-[10px] text-muted-foreground">Palabras</p>
+                                </div>
+                                <div className="bg-muted/30 border border-border p-3 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                    <p className="text-lg font-bold text-primary font-display">{analysis.httpStatus || "—"}</p>
+                                    <p className="text-[10px] text-muted-foreground">Estado HTTP</p>
                                 </div>
                             </div>
                         </div>
@@ -259,39 +283,46 @@ export default function Report() {
                     {activeTab === "overview" && (
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             {/* Issues Summary */}
-                            <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
-                                <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                                    <AlertCircle size={20} className="text-danger" />
-                                    Resumen de Problemas
-                                </h3>
-                                <div className="grid grid-cols-3 gap-3">
-                                    <div className="severity-critical p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
-                                        <p className="text-2xl font-bold font-display">{criticalCount}</p>
-                                        <p className="text-[12px] mt-1">Críticos</p>
+                            {hasScore ? (
+                                <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
+                                    <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                                        <AlertCircle size={20} className="text-danger" />
+                                        Resumen de Problemas
+                                    </h3>
+                                    <div className="grid grid-cols-3 gap-3">
+                                        <div className="severity-critical p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                            <p className="text-2xl font-bold font-display">{criticalCount}</p>
+                                            <p className="text-[12px] mt-1">Críticos</p>
+                                        </div>
+                                        <div className="severity-warning p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                            <p className="text-2xl font-bold font-display">{warningCount}</p>
+                                            <p className="text-[12px] mt-1">Advertencias</p>
+                                        </div>
+                                        <div className="severity-info p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
+                                            <p className="text-2xl font-bold font-display">{infoCount}</p>
+                                            <p className="text-[12px] mt-1">Informativos</p>
+                                        </div>
                                     </div>
-                                    <div className="severity-warning p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
-                                        <p className="text-2xl font-bold font-display">{warningCount}</p>
-                                        <p className="text-[12px] mt-1">Advertencias</p>
-                                    </div>
-                                    <div className="severity-info p-4 text-center" style={{ borderRadius: 'var(--radius-sm)' }}>
-                                        <p className="text-2xl font-bold font-display">{infoCount}</p>
-                                        <p className="text-[12px] mt-1">Informativos</p>
-                                    </div>
-                                </div>
 
-                                {analysis.issues.length > 0 && (
-                                    <div className="mt-4 space-y-2">
-                                        {analysis.issues.slice(0, 3).map((issue, i) => (
-                                            <IssueCard key={i} issue={issue} />
-                                        ))}
-                                        {analysis.issues.length > 3 && (
-                                            <button onClick={() => setActiveTab("issues")} className="w-full text-center text-sm text-primary hover:underline py-2">
-                                                Ver los {analysis.issues.length} problemas →
-                                            </button>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
+                                    {analysis.issues.length > 0 && (
+                                        <div className="mt-4 space-y-2">
+                                            {analysis.issues.slice(0, 3).map((issue, i) => (
+                                                <IssueCard key={i} issue={issue} />
+                                            ))}
+                                            {analysis.issues.length > 3 && (
+                                                <button onClick={() => setActiveTab("issues")} className="w-full text-center text-sm text-primary hover:underline py-2">
+                                                    Ver los {analysis.issues.length} problemas →
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="bg-card border border-border p-6" style={{ borderRadius: 'var(--radius-lg)' }}>
+                                    <h3 className="text-lg font-semibold text-foreground mb-2">Datos listos para evaluar</h3>
+                                    <p className="text-sm text-muted-foreground">Este bloque informa qué hay en la página; todavía no clasifica hallazgos como problemas.</p>
+                                </div>
+                            )}
 
                             {/* Links & Images */}
                             <div className="space-y-6">

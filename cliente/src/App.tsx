@@ -10,6 +10,7 @@ import History from "./pages/History";
 import RankTracker from "./pages/RankTracker";
 import RankDetail from "./pages/RankDetail";
 import BillingSuccess from "./pages/BillingSuccess";
+import Onboarding from "./pages/Onboarding";
 import { Toaster } from "react-hot-toast";
 import { useAppContext } from "./context/AppContext";
 
@@ -31,6 +32,7 @@ export default function App() {
                 <Route path="/billing/success" element={<BillingSuccess />} />
                 <Route element={<ProtectedRoute />}>
                     <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/onboarding" element={<Onboarding />} />
                     <Route path="/analyze" element={<Analyze />} />
                     <Route path="/report/:id" element={<Report />} />
                     <Route path="/history" element={<History />} />

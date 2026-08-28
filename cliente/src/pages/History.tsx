@@ -8,7 +8,8 @@ import { useAppContext } from "../context/AppContext";
 interface AnalysisItem {
     _id: string;
     url: string;
-    overallScore: number;
+    overallScore: number | null;
+    scoringStatus?: "pending" | "completed" | null;
     status: string;
     createdAt: string;
     categories: {
@@ -32,7 +33,10 @@ export default function History() {
     const [error, setError] = useState<string | null>(null);
     const fetchAnalyses = async () => {
         try {
-            const res = await api.get(`/api/analysis/list?page=${page}&limit=12&status=${statusFilter}&sortBy=${sortBy}&search=${searchQuery}`);
+            const projectId = localStorage.getItem("activeProjectId");
+            if (!projectId) throw new Error("Seleccioná un proyecto antes de ver el historial");
+
+            const res = await api.get(`/api/analysis?page=${page}&limit=12&projectId=${encodeURIComponent(projectId)}`);
             if (res.data.success) {
                 setAnalyses(res.data.analyses || []);
                 setTotalPages(res.data.pagination?.pages || res.data.pagination?.totalPages || 1);
@@ -67,6 +71,8 @@ export default function History() {
         return "score-poor";
     };
 
+    const hasScore = (analysis: AnalysisItem) => analysis.status === "completed" && analysis.scoringStatus !== "pending" && typeof analysis.overallScore === "number";
+
     let processedData = [...analyses];
 
     if (searchQuery) {
@@ -83,9 +89,9 @@ export default function History() {
         } else if (sortBy === "oldest") {
             return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
         } else if (sortBy === "score_high") {
-            return b.overallScore - a.overallScore;
+            return (b.overallScore ?? -1) - (a.overallScore ?? -1);
         } else if (sortBy === "score_low") {
-            return a.overallScore - b.overallScore;
+            return (a.overallScore ?? -1) - (b.overallScore ?? -1);
         }
         return 0;
     });
@@ -134,7 +140,10 @@ export default function History() {
                                 <option value="completed" className="bg-background">
                                     Completado
                                 </option>
-                                <option value="processing" className="bg-background">
+                                <option value="queued" className="bg-background">
+                                    En cola
+                                </option>
+                                <option value="running" className="bg-background">
                                     En proceso
                                 </option>
                                 <option value="failed" className="bg-background">
@@ -179,9 +188,11 @@ export default function History() {
                             <div key={a._id} className="bg-card border border-border p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4 hover:bg-muted/50 transition-all group" style={{ borderRadius: 'var(--radius-md)' }}>
                                 {/* Score */}
                                 <div className="shrink-0">
-                                    {a.status === "completed" ? (
-                                        <ScoreGauge score={a.overallScore} size={52} strokeWidth={4} />
-                                    ) : a.status === "processing" ? (
+                                    {hasScore(a) ? (
+                                        <ScoreGauge score={a.overallScore ?? 0} size={52} strokeWidth={4} />
+                                    ) : a.status === "completed" ? (
+                                        <div className="w-[52px] h-[52px] rounded-full bg-card border border-border flex items-center justify-center text-lg font-semibold text-muted-foreground" title="Puntaje pendiente">—</div>
+                                    ) : a.status === "queued" || a.status === "running" ? (
                                         <div className="w-[52px] h-[52px] rounded-full bg-card border border-border flex items-center justify-center">
                                             <Loader2 size={20} className="text-primary animate-spin" />
                                         </div>
@@ -209,14 +220,14 @@ export default function History() {
                                             <Clock size={12} />
                                             {new Date(a.createdAt).toLocaleDateString()}
                                         </span>
-                                        <span className={`text-[12px] px-2 py-0.5 rounded-full ${a.status === "completed" ? "bg-success/10 text-success" : a.status === "processing" ? "bg-primary/10 text-primary" : "bg-danger/10 text-danger"}`}>
-                                            {a.status === "completed" ? "Completado" : a.status === "processing" ? "En proceso" : "Fallido"}
+                                        <span className={`text-[12px] px-2 py-0.5 rounded-full ${a.status === "completed" ? "bg-success/10 text-success" : a.status === "queued" || a.status === "running" ? "bg-primary/10 text-primary" : "bg-danger/10 text-danger"}`}>
+                                            {a.status === "completed" ? "Completado" : a.status === "queued" ? "En cola" : a.status === "running" ? "En proceso" : "Fallido"}
                                         </span>
                                     </div>
                                 </div>
 
                                 {/* Category scores */}
-                                {a.status === "completed" && (
+                                {hasScore(a) && (
                                     <div className="hidden lg:grid grid-cols-4 gap-4">
                                         {[
                                             { label: "SEO", value: a.categories?.seo || 0 },

@@ -27,6 +27,11 @@ export default function Analyze() {
     const handleAnalyze = async (submitUrl?: string) => {
         const targetUrl = submitUrl || url;
         if (!targetUrl.trim()) return;
+        const projectId = localStorage.getItem("activeProjectId");
+        if (!projectId) {
+            navigate("/onboarding");
+            return;
+        }
 
         if (pollRef.current) clearInterval(pollRef.current);
         setError("");
@@ -36,8 +41,10 @@ export default function Analyze() {
         try {
             // 0. Connecting
             setCurrentStep(0);
-            const res = await api.post('/api/analysis/analyze', {
-                url: targetUrl.startsWith('http') ? targetUrl : `https://${targetUrl}`
+            const res = await api.post('/api/analysis', {
+                url: targetUrl.startsWith('http') ? targetUrl : `https://${targetUrl}`,
+                projectId,
+                scope: "page",
             });
             if (!res.data.success) {
                 throw new Error(res.data.message || "Error al iniciar el análisis");
@@ -71,7 +78,7 @@ export default function Analyze() {
                             navigate(`/report/${analysisId}`);
                         }, 1000);
                         return;
-                    } else if (data.status === "processing") {
+                    } else if (data.status === "running") {
                         setCurrentStep(2);
                     }
                     if (data.status === 'failed') {
