@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import User from "../models/User.js";
 import Subscription from "../models/Subscription.js";
-import { MercadoPagoApiError, createPendingSubscription } from "../services/mercadoPagoService.js";
+import { MercadoPagoApiError, createPendingSubscription, getMercadoPagoSubscription } from "../services/mercadoPagoService.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -25,12 +25,14 @@ const getBillingConfig = () => {
     try {
         const parsedUrl = new URL(frontendUrl);
         if (parsedUrl.protocol !== "https:") return null;
+        const environment = accessToken.startsWith("TEST-") ? "test" : "production";
         return {
             amount,
             referenceUsd,
             frontendUrl: parsedUrl.toString(),
             accessToken,
-            testPayerEmail: accessToken.startsWith("TEST-")
+            environment,
+            testPayerEmail: environment === "test"
                 ? getOptionalEmail(process.env.MP_TEST_PAYER_EMAIL)
                 : null,
         };
@@ -70,6 +72,7 @@ export const createProSubscription = async (req, res) => {
 
         const existing = await Subscription.findOne({
             user: user._id,
+            environment: config.environment,
             status: { $in: ["pending", "authorized"] },
         }).sort({ createdAt: -1 });
 
@@ -98,6 +101,7 @@ export const createProSubscription = async (req, res) => {
 
         await Subscription.create({
             user: user._id,
+            environment: config.environment,
             externalReference,
             mercadoPagoSubscriptionId: remoteSubscription.id,
             status: remoteSubscription.status || "pending",
@@ -114,6 +118,8 @@ export const createProSubscription = async (req, res) => {
             console.error("Mercado Pago subscription creation failed", {
                 status: error.status,
                 message: error.message,
+                testMode: config.accessToken.startsWith("TEST-"),
+                usingTestPayerEmail: Boolean(config.testPayerEmail),
             });
             return res.status(502).json({ success: false, code: "PAYMENT_PROVIDER_ERROR" });
         }
@@ -124,5 +130,54 @@ export const createProSubscription = async (req, res) => {
 
         console.error("Pro subscription creation failed:", error.message);
         return res.status(500).json({ success: false, code: "SUBSCRIPTION_CREATION_FAILED" });
+    }
+};
+
+export const refreshProSubscription = async (req, res) => {
+    const config = getBillingConfig();
+    if (!config) {
+        return res.status(503).json({ success: false, code: "BILLING_NOT_CONFIGURED" });
+    }
+
+    try {
+        const subscription = await Subscription.findOne({
+            user: req.user.id,
+            environment: config.environment,
+            status: { $in: ["pending", "authorized"] },
+        }).sort({ createdAt: -1 });
+
+        if (!subscription) {
+            return res.status(404).json({ success: false, code: "SUBSCRIPTION_NOT_FOUND" });
+        }
+
+        const remoteSubscription = await getMercadoPagoSubscription({
+            accessToken: config.accessToken,
+            subscriptionId: subscription.mercadoPagoSubscriptionId,
+        });
+        const status = remoteSubscription.status || subscription.status;
+
+        await Subscription.updateOne(
+            { _id: subscription._id },
+            {
+                $set: {
+                    status,
+                    nextPaymentDate: remoteSubscription.next_payment_date || null,
+                },
+            },
+        );
+
+        if (status === "authorized") {
+            await User.updateOne({ _id: subscription.user }, { $set: { plan: "pro" } });
+        }
+
+        return res.status(200).json({ success: true, status, plan: status === "authorized" ? "pro" : "free" });
+    } catch (error) {
+        if (error instanceof MercadoPagoApiError) {
+            console.error("Mercado Pago subscription refresh failed", { status: error.status, message: error.message });
+            return res.status(502).json({ success: false, code: "PAYMENT_PROVIDER_ERROR" });
+        }
+
+        console.error("Pro subscription refresh failed:", error.message);
+        return res.status(500).json({ success: false, code: "SUBSCRIPTION_REFRESH_FAILED" });
     }
 };

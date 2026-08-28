@@ -5,6 +5,7 @@ import User from "../models/User.js";
 import { MercadoPagoApiError, getMercadoPagoPayment, getMercadoPagoSubscription } from "../services/mercadoPagoService.js";
 
 const getWebhookType = (req) => req.body?.type || req.query.type;
+const getWebhookResourceId = (req) => req.query["data.id"] || req.body?.data?.id;
 
 const syncSubscription = async (subscriptionId) => {
     const remoteSubscription = await getMercadoPagoSubscription({
@@ -12,7 +13,7 @@ const syncSubscription = async (subscriptionId) => {
         subscriptionId,
     });
 
-    await Subscription.findOneAndUpdate(
+    const subscription = await Subscription.findOneAndUpdate(
         { mercadoPagoSubscriptionId: String(remoteSubscription.id) },
         {
             $set: {
@@ -20,7 +21,15 @@ const syncSubscription = async (subscriptionId) => {
                 nextPaymentDate: remoteSubscription.next_payment_date || null,
             },
         },
+        { new: true },
     );
+
+    // A preapproval becomes authorized once Mercado Pago has accepted the
+    // subscription. This must grant the product even before a separate
+    // payment notification is received.
+    if (subscription && remoteSubscription.status === "authorized") {
+        await User.updateOne({ _id: subscription.user }, { $set: { plan: "pro" } });
+    }
 };
 
 const syncPayment = async (paymentId) => {
@@ -72,7 +81,7 @@ export const receiveMercadoPagoWebhook = async (req, res) => {
     const isValid = validateMercadoPagoWebhook({
         xSignature: req.headers["x-signature"],
         xRequestId: req.headers["x-request-id"],
-        dataId: req.query["data.id"],
+        dataId: getWebhookResourceId(req),
         secret,
     });
 
@@ -86,7 +95,7 @@ export const receiveMercadoPagoWebhook = async (req, res) => {
     }
 
     try {
-        const resourceId = req.query["data.id"];
+        const resourceId = getWebhookResourceId(req);
         const type = getWebhookType(req);
 
         if (type === "subscription_preapproval") {

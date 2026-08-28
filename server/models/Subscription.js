@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const subscriptionSchema = new mongoose.Schema({
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    environment: { type: String, enum: ["test", "production"], required: true, index: true },
     externalReference: { type: String, required: true, unique: true, immutable: true },
     mercadoPagoSubscriptionId: { type: String, unique: true, sparse: true },
     status: { type: String, required: true, default: "pending" },
@@ -13,7 +14,7 @@ const subscriptionSchema = new mongoose.Schema({
     lastPaymentAt: { type: Date, default: null },
 }, { timestamps: true });
 
-subscriptionSchema.index({ user: 1, status: 1 });
+subscriptionSchema.index({ user: 1, environment: 1, status: 1 });
 
 const Subscription = mongoose.model("Subscription", subscriptionSchema);
 
