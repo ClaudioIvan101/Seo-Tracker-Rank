@@ -1,6 +1,7 @@
 import type { AxiosError, AxiosInstance } from "axios";
 import axios from "axios";
 import { createContext, useState, useEffect, useContext } from "react";
+import UpgradeModal from "../components/UpgradeModal";
 
 interface User {
     _id?: string;
@@ -25,6 +26,8 @@ interface AppContextType {
         message?: string;
     }>;
     checkSession: () => Promise<void>;
+    openUpgradeModal: (reason?: string) => void;
+    closeUpgradeModal: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -32,12 +35,15 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || (import.meta.env.DEV ? "http://localhost:5000" : "");
 
 export const getApiErrorMessage = (error: unknown, fallback = "No pudimos completar la solicitud. Intentá nuevamente.") => {
-    const axiosError = error as AxiosError<{ message?: string; error?: { code?: string } }>;
+    const axiosError = error as AxiosError<{ message?: string; error?: { code?: string; message?: string } }>;
     const code = axiosError.response?.data?.error?.code;
 
     if (code === "DATABASE_UNAVAILABLE") return "La base de datos no está disponible. Intentá nuevamente en unos minutos.";
     if (code === "FEATURE_UNAVAILABLE") return "Esta función está temporalmente deshabilitada mientras actualizamos su fuente de datos.";
     if (code === "AUTH_REQUIRED" || code === "AUTH_INVALID") return "Tu sesión venció. Iniciá sesión nuevamente.";
+    if (code === "PLAN_LIMIT_REACHED" || code === "KEYWORD_LIMIT_REACHED") {
+        return axiosError.response?.data?.error?.message || axiosError.response?.data?.message || "Has alcanzado el límite de tu plan actual.";
+    }
     if (axiosError.response?.data?.message) return axiosError.response.data.message;
     if (!axiosError.response) {
         return BACKEND_URL
@@ -52,6 +58,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const [token, setToken] = useState<string | null>(localStorage.getItem("token"));
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+    const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+    const [upgradeReason, setUpgradeReason] = useState<string | undefined>(undefined);
+
+    const openUpgradeModal = (reason?: string) => {
+        setUpgradeReason(reason);
+        setUpgradeModalOpen(true);
+    };
+
+    const closeUpgradeModal = () => {
+        setUpgradeModalOpen(false);
+        setUpgradeReason(undefined);
+    };
 
     // Axios instance 
     const api = axios.create({
@@ -62,7 +80,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
     });
 
-    // update axios headers when token changes
+    // update axios headers and catch 403 plan limits
     api.interceptors.request.use((config) => {
         if (!BACKEND_URL) {
             return Promise.reject(new Error("VITE_BACKEND_URL no está configurada"));
@@ -73,6 +91,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
         return config;
     });
+
+    api.interceptors.response.use(
+        (response) => response,
+        (err) => {
+            const code = err?.response?.data?.code || err?.response?.data?.error?.code;
+            if (code === "PLAN_LIMIT_REACHED" || code === "KEYWORD_LIMIT_REACHED") {
+                const msg = err?.response?.data?.message || err?.response?.data?.error?.message;
+                openUpgradeModal(msg);
+            }
+            return Promise.reject(err);
+        }
+    );
 
     const login = async (email: string, password: string): Promise<{ success: boolean; message?: string }> => {
         try {
@@ -146,9 +176,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             setLoading(false);
             return;
         }
-
         checkSession();
-    }
+    };
+
     useEffect(() => {
         loadUser();
     }, []);
@@ -162,12 +192,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         login,
         logout,
         register,
-        checkSession
+        checkSession,
+        openUpgradeModal,
+        closeUpgradeModal,
     };
 
     return (
         <AppContext.Provider value={value}>
             {children}
+            <UpgradeModal
+                isOpen={upgradeModalOpen}
+                onClose={closeUpgradeModal}
+                reason={upgradeReason}
+            />
         </AppContext.Provider>
     );
 }

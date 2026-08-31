@@ -1,6 +1,8 @@
 import Project from "../models/Project.js";
+import { assertCanCreateProject, PlanLimitError } from "../services/planEnforcementService.js";
 
 const getUserId = (req) => req.user?.id || req.user?._id || req.user;
+
 
 const toDomain = (value) => {
     if (typeof value !== "string" || !value.trim()) return null;
@@ -62,6 +64,8 @@ export const createProject = async (req, res) => {
     }
 
     try {
+        await assertCanCreateProject(getUserId(req));
+
         const project = await Project.create({
             userId: getUserId(req),
             name: typeof name === "string" && name.trim() ? name.trim() : domain,
@@ -73,10 +77,19 @@ export const createProject = async (req, res) => {
         });
         return res.status(201).json({ success: true, project });
     } catch (error) {
+        if (error instanceof PlanLimitError) {
+            return res.status(error.statusCode).json({
+                success: false,
+                code: error.code,
+                message: error.message,
+                details: error.details,
+            });
+        }
         if (error?.code === 11000) {
             return res.status(409).json({ success: false, message: "Ese sitio ya existe en tus proyectos" });
         }
         console.error("Create project error:", error.message);
         return res.status(500).json({ success: false, message: "No pudimos crear el proyecto" });
     }
+
 };
