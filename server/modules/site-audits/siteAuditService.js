@@ -83,6 +83,7 @@ export const refreshSiteAuditRun = async (siteAuditRunId) => {
     ]);
     const run = await SiteAuditRun.findById(siteAuditRunId);
     if (!run) return null;
+    if (run.status === "cancelled") return run;
     run.pagesAudited = completed;
     run.pagesFailed = failed;
     if (run.pagesSelected > 0 && queued + auditing === 0) {
@@ -91,6 +92,33 @@ export const refreshSiteAuditRun = async (siteAuditRunId) => {
         run.capturedAt = run.completedAt;
         run.activeProjectSlot = undefined;
     }
+    await run.save();
+    return run;
+};
+
+export const cancelSiteAuditRun = async ({ userId, runId }) => {
+    if (!mongoose.isValidObjectId(runId)) throw new SiteAuditRequestError(404, "SITE_AUDIT_NOT_FOUND", "Auditoría de sitio no encontrada.");
+    const run = await SiteAuditRun.findOne({ _id: runId, userId });
+    if (!run) throw new SiteAuditRequestError(404, "SITE_AUDIT_NOT_FOUND", "Auditoría de sitio no encontrada.");
+    if (!["queued", "discovering", "running"].includes(run.status)) {
+        throw new SiteAuditRequestError(409, "SITE_AUDIT_NOT_CANCELLABLE", "Esta auditoría ya terminó y no se puede cancelar.");
+    }
+
+    const now = new Date();
+    await Promise.all([
+        Job.updateMany(
+            { siteAuditRunId: run._id, status: { $in: ["queued", "running"] } },
+            { $set: { status: "cancelled", stage: "cancelled", completedAt: now, safeError: "Auditoría cancelada por el usuario.", "progress.message": "Cancelada" }, $unset: { lockedAt: "", leaseExpiresAt: "", activeProjectSlot: "" } },
+        ),
+        CrawlPage.updateMany(
+            { siteAuditRunId: run._id, status: { $in: ["queued", "auditing"] } },
+            { $set: { status: "cancelled", exclusionReason: "Auditoría cancelada por el usuario.", capturedAt: now } },
+        ),
+    ]);
+    run.status = "cancelled";
+    run.safeError = "Auditoría cancelada por el usuario.";
+    run.completedAt = now;
+    run.activeProjectSlot = undefined;
     await run.save();
     return run;
 };

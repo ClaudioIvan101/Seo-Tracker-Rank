@@ -27,11 +27,13 @@ export default function App() {
     const location = useLocation();
 
     const hideNavbar = ["/login", "/register"].includes(location.pathname);
+    const workspace = Boolean(user) && !["/", "/billing/success"].includes(location.pathname);
 
     return (
         <>
             <Toaster />
-            {!hideNavbar && <Navbar />}
+            {!hideNavbar && <Navbar workspace={workspace} />}
+            <main className={workspace ? "lg:pl-[248px] lg:[&>div]:!pt-8" : ""}>
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login state="login" />} />
@@ -57,6 +59,7 @@ export default function App() {
                     <Route path="/rank/:id" element={<Navigate to="/dashboard" replace />} />
                 </Route>
             </Routes>
+            </main>
         </>
     );
 }

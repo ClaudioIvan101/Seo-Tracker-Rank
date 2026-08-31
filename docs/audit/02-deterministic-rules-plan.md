@@ -12,7 +12,7 @@ Cada resultado debe depender únicamente de los datos persistidos de la auditor�
 - El backend es la única fuente de score, incidencias y resumen de severidades.
 - Un score mide solamente las señales que este bloque puede observar. No se presenta como ranking de Google ni como Core Web Vitals.
 - No se penalizan señales que requieren contexto no disponible: intención de la página, calidad semántica, keywords, enlaces rotos, datos de Search Console o PageSpeed.
-- Las reglas se ejecutan sobre el snapshot ya obtenido; no se vuelve a navegar ni se añade coste de Browserbase.
+- Las reglas se ejecutan sobre el snapshot ya obtenido; no se vuelve a descargar la página ni se añade coste de navegador.
 
 ## Reglas incluidas en la versión 1
 
@@ -45,7 +45,7 @@ Los límites de longitud son guías de presentación en resultados de búsqueda,
 | `observed_load_time` | Carga observada ≤ 3 s. | 6 | Info si supera 3 s; warning si supera 6 s. |
 | `rendered_document_size` | DOM renderizado ≤ 500 KB. | 4 | Info si supera 500 KB; warning si supera 1 MB. |
 
-Estos valores son observaciones de la sesión Browserbase. No son LCP, INP, CLS ni datos de campo; PageSpeed/CrUX se incorporarán en otro bloque.
+Estos valores son observaciones de la respuesta HTTP. No son LCP, INP, CLS ni datos de campo; PageSpeed/CrUX se incorporarán en otro bloque.
 
 ### Buenas prácticas técnicas — 5 puntos
 
@@ -101,7 +101,7 @@ El servicio genera un objeto de incidencia existente por cada regla no conforme:
 | `server/models/Analysis.js` | Permitir `issues[].code` y `issues[].evidence`, y registrar `scoringStatus: completed` al finalizar. | Decidir reglas o pesos. |
 | `cliente/src/pages/Report.tsx` | Mostrar score e incidencias ya recibidos. Añadir una nota de que rendimiento es observado. | Recalcular puntajes o severidades. |
 | `cliente/src/pages/Dashboard.tsx`, `History.tsx`, `AnalysesCard.tsx` | Reutilizar sus gauges cuando `scoringStatus` sea `completed`. | Agregar nuevos cálculos. |
-| `server/test/auditRulesService.test.js` | Validar reglas, pesos, severidades y estabilidad con fixtures. | Usar red, Browserbase o base de datos. |
+| `server/test/auditRulesService.test.js` | Validar reglas, pesos, severidades y estabilidad con fixtures. | Usar red, navegador o base de datos. |
 
 ## Reutilización
 

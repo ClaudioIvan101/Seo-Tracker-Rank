@@ -294,40 +294,6 @@ export const evaluateOpportunitiesForProject = async ({ userId, projectId }) => 
         console.error("[OpportunityEvaluation] Error checking AI visibility:", aiErr.message);
     }
 
-    // 6. Si no se generaron oportunidades aún (sitio recién creado), crear recomendaciones iniciales estratégicas
-    if (opportunitiesToUpsert.length === 0) {
-        const starterScore = calculateOpportunityScore({ impact: "high", confidence: 90, effort: "low" });
-        opportunitiesToUpsert.push({
-            userId,
-            projectId,
-            type: "technical_issue",
-            category: "technical",
-            title: `Optimizar etiquetas meta principales y estructura de encabezados en ${domain}`,
-            description: `Asegurar que la página principal de ${domain} tenga un Title único con la keyword primaria, una Meta Description con propuesta de valor clara y un único encabezado H1.`,
-            priority: "high",
-            impact: "high",
-            confidence: 90,
-            effort: "low",
-            score: starterScore,
-            targetUrl: project?.url || domain,
-            evidence: [
-                {
-                    sourceType: "page_audit",
-                    sourceId: null,
-                    metric: "Recomendación estratégica inicial para nuevo proyecto",
-                    details: { domain },
-                    capturedAt: new Date(),
-                },
-            ],
-            recommendedActions: [
-                "Revisar que el Title contenga entre 50 y 60 caracteres",
-                "Escribir una Meta Description atractiva orientada a clics",
-                "Comprobar la jerarquía de títulos H1 -> H2 -> H3",
-            ],
-            idempotencyKey: createOpportunityHash({ projectId, type: "technical_issue", targetKey: "initial_setup" }),
-        });
-    }
-
     console.log(`[OpportunityEvaluation] Upserting ${opportunitiesToUpsert.length} opportunities...`);
 
     // Persistir o actualizar oportunidades en base de datos

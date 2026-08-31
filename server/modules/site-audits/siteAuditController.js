@@ -6,7 +6,7 @@ import Project from "../../models/Project.js";
 import SiteAuditRun from "../../models/SiteAuditRun.js";
 import { sendApiError, sendApiSuccess } from "../../utils/apiResponse.js";
 import { dispatchNextJob } from "../jobs/jobRunner.js";
-import { createSiteAuditRun, SiteAuditRequestError } from "./siteAuditService.js";
+import { cancelSiteAuditRun, createSiteAuditRun, SiteAuditRequestError } from "./siteAuditService.js";
 
 const getUserId = (req) => req.user?.id || req.user?._id || req.user;
 const runResponse = (run, jobId = null) => ({
@@ -43,6 +43,17 @@ export const createSiteAudit = async (req, res) => {
     } catch (error) {
         if (error instanceof SiteAuditRequestError) return sendRequestError(req, res, error);
         console.error("Site audit creation failed:", error.message);
+        return sendRequestError(req, res, error);
+    }
+};
+
+export const cancelSiteAudit = async (req, res) => {
+    try {
+        const run = await cancelSiteAuditRun({ userId: getUserId(req), runId: req.params.runId });
+        return sendApiSuccess(req, res, { run: runResponse(run) });
+    } catch (error) {
+        if (error instanceof SiteAuditRequestError) return sendRequestError(req, res, error);
+        console.error("Site audit cancellation failed:", error.message);
         return sendRequestError(req, res, error);
     }
 };

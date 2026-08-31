@@ -1,4 +1,5 @@
 import { getAiOverviewVisibility, parseAiOverviewResponse } from "../dataForSeoService.js";
+import { getDataForSeoLocationName } from "../dataForSeoLocationService.js";
 import { createProviderError } from "./providerContract.js";
 
 export const runDataForSeoAiQuery = async ({ prompt, country, language }) => {
@@ -6,9 +7,16 @@ export const runDataForSeoAiQuery = async ({ prompt, country, language }) => {
         throw createProviderError("dataforseo_ai_overview");
     }
 
+    const locationName = getDataForSeoLocationName(country);
+    if (!locationName) {
+        const error = new Error("No hay una ubicación de DataForSEO compatible para el país del proyecto.");
+        error.code = "DATAFORSEO_LOCATION_UNSUPPORTED";
+        throw error;
+    }
+
     const body = await getAiOverviewVisibility({
         prompt,
-        locationName: country || undefined,
+        locationName,
         languageCode: language || undefined,
     });
 

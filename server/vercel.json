@@ -6,6 +6,11 @@
             "destination": "/api/index.js"
         }
     ],
+    "functions": {
+        "api/index.js": {
+            "maxDuration": 60
+        }
+    },
     "crons": [
         {
             "path": "/api/internal/jobs/run",

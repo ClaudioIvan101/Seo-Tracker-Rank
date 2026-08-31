@@ -1,4 +1,4 @@
-export const PROVIDERS = ["dataforseo_ai_overview", "google_ai_overview", "openai", "gemini", "perplexity"];
+export const PROVIDERS = ["dataforseo_ai_overview", "openai", "gemini", "perplexity"];
 
 export const configuredProviders = () => PROVIDERS.filter((provider) => {
     if (provider === "dataforseo_ai_overview" || provider === "google_ai_overview") {
@@ -31,4 +31,3 @@ export const createProviderError = (provider) => {
     error.code = "PROVIDER_NOT_CONFIGURED";
     return error;
 };
-

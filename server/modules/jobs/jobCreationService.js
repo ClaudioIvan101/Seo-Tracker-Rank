@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import Job from "../../models/Job.js";
 import Project from "../../models/Project.js";
 import { getJobLimits } from "../../config/planLimits.js";
-import { ACTIVE_JOB_STATUSES, canonicalizeAuditUrl, createIdempotencyKey, getDomainFromUrl } from "./jobService.js";
+import { activeStandalonePageAuditQuery, canonicalizeAuditUrl, createIdempotencyKey, getDomainFromUrl } from "./jobService.js";
 
 export class JobRequestError extends Error {
     constructor(status, code, message, details = {}) {
@@ -40,9 +40,9 @@ export const createPageAuditJob = async ({ userId, projectId, url, now = new Dat
     const existing = await Job.findOne({ projectId, type, idempotencyKey });
     if (existing) return { job: existing, reused: true };
 
-    const activeJob = await Job.findOne({ projectId, status: { $in: ACTIVE_JOB_STATUSES } }).select("_id");
+    const activeJob = await Job.findOne(activeStandalonePageAuditQuery(projectId)).select("_id");
     if (activeJob) {
-        throw new JobRequestError(409, "JOB_ALREADY_RUNNING", "Ya hay una auditoría en curso para este proyecto.", { jobId: activeJob._id });
+        throw new JobRequestError(409, "JOB_ALREADY_RUNNING", "Ya hay una auditoría rápida de URL en curso para este proyecto.", { jobId: activeJob._id });
     }
 
     try {
@@ -64,7 +64,7 @@ export const createPageAuditJob = async ({ userId, projectId, url, now = new Dat
 
         const duplicate = await Job.findOne({ projectId, type, idempotencyKey });
         if (duplicate) return { job: duplicate, reused: true };
-        const running = await Job.findOne({ projectId, status: { $in: ACTIVE_JOB_STATUSES } }).select("_id");
-        throw new JobRequestError(409, "JOB_ALREADY_RUNNING", "Ya hay una auditoría en curso para este proyecto.", { jobId: running?._id });
+        const running = await Job.findOne(activeStandalonePageAuditQuery(projectId)).select("_id");
+        throw new JobRequestError(409, "JOB_ALREADY_RUNNING", "Ya hay una auditoría rápida de URL en curso para este proyecto.", { jobId: running?._id });
     }
 };

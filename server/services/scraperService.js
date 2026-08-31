@@ -1,35 +1,30 @@
-import { chromium } from "playwright-core";
-import Browserbase from "@browserbasehq/sdk";
-import { extractPageSnapshot } from "./pageSnapshotService.js";
+import { extractHtmlSnapshot } from "./pageSnapshotService.js";
 
-let bb;
-const getBrowserbase = () => {
-    if (!bb) {
-        bb = new Browserbase({
-            apiKey: process.env.BROWSERBASE_API_KEY,
-        });
-    }
-    return bb;
-};
+const REQUEST_TIMEOUT_MS = 25_000;
 
 export async function scrapeUrl(url) {
-    let browser;
     try {
-        const client = getBrowserbase();
-        // 1. Initialize Browserbase Session and Connect Playwright
-        const session = await client.sessions.create({
-            browserSettings: { blockAds: true }
-        });
-
-        browser = await chromium.connectOverCDP(session.connectUrl);
-        const page = browser.contexts()[0].pages()[0];
-        page.setDefaultNavigationTimeout(30000);
-
         const startTime = Date.now();
-        const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 25000 });
+        const response = await fetch(url, {
+            redirect: "follow",
+            headers: { "User-Agent": "SEOTrack-Audit/1.0 (+https://seo-track-client.vercel.app)" },
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        });
+        const contentType = response.headers.get("content-type") || "";
+        if (!/^(text\/html|application\/xhtml\+xml)\b/i.test(contentType)) {
+            throw new Error("La URL no respondió HTML público que podamos auditar.");
+        }
+        const html = await response.text();
         const loadTime = Date.now() - startTime;
-        await page.waitForTimeout(2000);
-        const scrapedData = await extractPageSnapshot({ page, requestedUrl: url, response, loadTime });
+        const scrapedData = extractHtmlSnapshot({
+            html,
+            requestedUrl: url,
+            finalUrl: response.url,
+            httpStatus: response.status,
+            contentType,
+            loadTime,
+            xRobotsTag: response.headers.get("x-robots-tag") || "",
+        });
 
         return {
             success: true,
@@ -41,10 +36,6 @@ export async function scrapeUrl(url) {
             success: false,
             error: error.message,
         };
-    } finally {
-        if (browser) {
-            await browser.close().catch((err) => console.log("Error closing browser:", err.message));
-        }
     }
 }
 

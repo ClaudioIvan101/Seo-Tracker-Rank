@@ -8,13 +8,32 @@ import { runGscSyncJob } from "../google-search-console/gscJobHandler.js";
 import { markGscRunFailed } from "../google-search-console/gscService.js";
 import { runAiProviderJob, runAiVisibilityRunJob } from "../ai-visibility/aiVisibilityJobHandler.js";
 import { markAiProviderResultFailed, markAiVisibilityRunFailed } from "../ai-visibility/aiVisibilityService.js";
+import { evaluateOpportunitiesForProject } from "../opportunities/opportunityEvaluationService.js";
+import { shouldRefreshOpportunitiesForJob } from "../opportunities/opportunityRefreshPolicy.js";
 import { retryDelayMs } from "./jobLifecycleService.js";
 
 const handlers = { page_audit: runPageAuditJob, site_discovery: runSiteDiscoveryJob, rank_check: runRankingJob, gsc_sync: runGscSyncJob, ai_visibility_run: runAiVisibilityRunJob, ai_provider_query: runAiProviderJob };
 const SAFE_FAILURE_MESSAGE = "No pudimos completar la auditoría. Intentá reintentarlo más tarde.";
+const JOB_LEASE_MS = 90_000;
 
 const clearLease = { lockedAt: "", leaseExpiresAt: "" };
 const releaseActiveSlot = { ...clearLease, activeProjectSlot: "" };
+
+const refreshEvidenceOpportunities = async (job) => {
+    if (!shouldRefreshOpportunitiesForJob(job.type)) return;
+
+    try {
+        await evaluateOpportunitiesForProject({ userId: job.userId, projectId: job.projectId });
+    } catch (error) {
+        // The ranking or GSC data is already persisted. Keep the completed job
+        // successful and allow the manual action to retry the derived view.
+        console.error("Opportunity refresh after evidence job failed", {
+            jobId: job._id.toString(),
+            type: job.type,
+            message: error.message,
+        });
+    }
+};
 
 export const updateJobProgress = async (job, { stage, current, total, message }) => {
     job.stage = stage;
@@ -50,7 +69,7 @@ export const claimNextJob = async (now = new Date()) => Job.findOneAndUpdate(
             status: "running",
             stage: "starting",
             lockedAt: now,
-            leaseExpiresAt: new Date(now.getTime() + 55_000),
+            leaseExpiresAt: new Date(now.getTime() + JOB_LEASE_MS),
             startedAt: now,
             "progress.message": "Iniciando auditoría",
         },
@@ -105,6 +124,7 @@ export const runOneJob = async () => {
     try {
         await handlers[job.type]({ job, updateProgress: updateJobProgress });
         await finishJob(job);
+        await refreshEvidenceOpportunities(job);
         if (job.siteAuditRunId || job.type === "ai_visibility_run" || job.payload?.aiVisibilityRunId) dispatchNextJob();
         return { jobId: job._id, status: "completed" };
     } catch (error) {

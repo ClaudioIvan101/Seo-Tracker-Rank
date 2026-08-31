@@ -13,7 +13,7 @@ const jobSchema = new mongoose.Schema({
         aiProviderResultId: { type: mongoose.Schema.Types.ObjectId, ref: "AiProviderResult", default: null },
     },
     idempotencyKey: { type: String, required: true },
-    status: { type: String, enum: ["queued", "running", "completed", "failed"], default: "queued", index: true },
+    status: { type: String, enum: ["queued", "running", "completed", "failed", "cancelled"], default: "queued", index: true },
     stage: { type: String, default: "queued" },
     progress: {
         current: { type: Number, min: 0, default: 0 },

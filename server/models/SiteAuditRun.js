@@ -9,7 +9,7 @@ const siteAuditRunSchema = new mongoose.Schema({
     // jobs do not own this lock, so completing discovery cannot allow a second
     // crawl to start while the first one is still auditing pages.
     activeProjectSlot: { type: String, default: "active" },
-    status: { type: String, enum: ["queued", "discovering", "running", "completed", "failed"], default: "queued", index: true },
+    status: { type: String, enum: ["queued", "discovering", "running", "completed", "failed", "cancelled"], default: "queued", index: true },
     source: { type: String, default: "site_crawl" },
     capturedAt: { type: Date, default: null },
     pagesDiscovered: { type: Number, min: 0, default: 0 },

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { canRetryJob, retryDelayMs, transitionJob } from "../modules/jobs/jobLifecycleService.js";
-import { canonicalizeAuditUrl, createIdempotencyKey } from "../modules/jobs/jobService.js";
+import { activeStandalonePageAuditQuery, canonicalizeAuditUrl, createIdempotencyKey } from "../modules/jobs/jobService.js";
 
 test("moves a job through queued, running and completed states", () => {
     const job = { status: "queued", startedAt: null, completedAt: null };
@@ -32,4 +32,12 @@ test("canonicalizes a page URL and uses a stable idempotency key per time window
     assert.equal(url, "https://example.com/docs");
     assert.equal(createIdempotencyKey({ ...base, now }), createIdempotencyKey({ ...base, now: new Date("2026-08-28T12:14:59.000Z") }));
     assert.notEqual(createIdempotencyKey({ ...base, now }), createIdempotencyKey({ ...base, now: new Date("2026-08-28T12:15:00.000Z") }));
+});
+
+test("only a standalone page audit blocks another standalone page audit", () => {
+    const query = activeStandalonePageAuditQuery("project-1");
+
+    assert.equal(query.type, "page_audit");
+    assert.equal(query.activeProjectSlot, "active");
+    assert.deepEqual(query.status.$in, ["queued", "running"]);
 });

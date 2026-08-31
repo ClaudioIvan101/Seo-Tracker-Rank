@@ -57,6 +57,7 @@ export const runAiProviderJob = async ({ job, updateProgress }) => {
         AiVisibilityProfile.findOne({ projectId: job.projectId, userId: job.userId }),
     ]);
     if (!run || !prompt || !profile) throw new Error("AI visibility data is unavailable");
+    if (run.status === "cancelled") return;
     await AiProviderResult.updateOne({ _id: result._id }, { $set: { status: "running", safeError: "" } });
     await updateProgress(job, { stage: "querying_provider", current: 0, total: 1, message: `Consultando ${result.provider}` });
     const response = await runAiProviderQuery({ provider: result.provider, prompt: prompt.text, country: profile.country, language: profile.language });

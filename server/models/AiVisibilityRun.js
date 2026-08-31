@@ -8,7 +8,7 @@ const aiVisibilityRunSchema = new mongoose.Schema({
     plannedExecutions: { type: Number, required: true, min: 1 },
     completedExecutions: { type: Number, default: 0 },
     failedExecutions: { type: Number, default: 0 },
-    status: { type: String, enum: ["queued", "running", "completed", "partial", "failed"], default: "queued", index: true },
+    status: { type: String, enum: ["queued", "running", "completed", "partial", "failed", "cancelled"], default: "queued", index: true },
     idempotencyKey: { type: String, required: true },
     safeError: { type: String, default: "" },
     startedAt: { type: Date, default: null },

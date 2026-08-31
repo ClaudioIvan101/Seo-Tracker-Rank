@@ -19,12 +19,7 @@ export const listOpportunities = async (req, res) => {
         if (status && status !== "all") query.status = status;
         if (category && category !== "all") query.category = category;
 
-        let opportunities = await Opportunity.find(query).sort({ score: -1, createdAt: -1 });
-
-        // Si no hay oportunidades aún, realizar una evaluación inicial automática
-        if (!opportunities.length && (!status || status === "all") && (!category || category === "all")) {
-            opportunities = await evaluateOpportunitiesForProject({ userId, projectId });
-        }
+        const opportunities = await Opportunity.find(query).sort({ score: -1, createdAt: -1 });
 
         return sendApiSuccess(req, res, { opportunities });
     } catch (error) {

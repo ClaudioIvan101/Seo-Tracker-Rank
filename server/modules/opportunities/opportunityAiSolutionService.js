@@ -49,36 +49,11 @@ export const generateOpportunitySolution = async ({ userId, opportunityId }) => 
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-        // Fallback determinista si no hay clave de Gemini configurada
-        const fallbackSolution = {
-            suggestedTitle: `${opportunity.targetQuery || opportunity.title} | Guía y Solución`,
-            suggestedMetaDescription: `Descubre cómo optimizar ${opportunity.targetQuery || "tu presencia digital"}. Acciones paso a paso basadas en datos reales.`,
-            suggestedH1: `Optimización Estratégica: ${opportunity.targetQuery || opportunity.title}`,
-            suggestedHeadings: [
-                "¿Por qué es importante optimizar esta sección?",
-                "Comparativa de características clave",
-                "Preguntas frecuentes sobre la solución",
-            ],
-            suggestedFaq: [
-                {
-                    question: `¿Cómo mejorar el posicionamiento para ${opportunity.targetQuery || "este tema"}?`,
-                    answer: "Implementando contenidos estructurados, optimizando las etiquetas meta y fortaleciendo los enlaces internos hacia la página principal.",
-                },
-            ],
-            contentBrief: `Esta oportunidad busca resolver: ${opportunity.description}. La estrategia se enfoca en capturar la intención de búsqueda y mejorar el CTR en Google y motores de IA.`,
-            actionPlan: opportunity.recommendedActions.length ? opportunity.recommendedActions : [
-                "Actualizar title y meta description",
-                "Agregar encabezados H2 y sección FAQ",
-                "Monitorear cambios de ranking en los próximos 14 días",
-            ],
-            generatedAt: new Date(),
-        };
-
-        opportunity.aiSolution = fallbackSolution;
-        if (opportunity.status === "open") opportunity.status = "in_progress";
-        await opportunity.save();
-        return opportunity;
+    if (!apiKey || apiKey.trim().startsWith("AQ.")) {
+        const error = new Error("Configurá un proveedor de IA en el backend antes de generar una solución.");
+        error.statusCode = 409;
+        error.code = "AI_SOLUTION_PROVIDER_NOT_CONFIGURED";
+        throw error;
     }
 
     const ai = new GoogleGenAI({ apiKey });

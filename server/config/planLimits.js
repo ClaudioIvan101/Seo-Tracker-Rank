@@ -1,12 +1,12 @@
 export const JOB_LIMITS = {
     page_audit: {
         maxAttempts: 3,
-        leaseMs: 55_000,
+        leaseMs: 90_000,
         idempotencyWindowMs: 15 * 60_000,
     },
     site_discovery: {
         maxAttempts: 3,
-        leaseMs: 55_000,
+        leaseMs: 90_000,
         idempotencyWindowMs: 24 * 60 * 60_000,
         maxPages: { free: 25, pro: 100 },
     },

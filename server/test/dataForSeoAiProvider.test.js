@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseAiOverviewResponse } from "../services/dataForSeoService.js";
 import { configuredProviders } from "../services/aiProviders/providerContract.js";
+import { getDataForSeoLocationName } from "../services/dataForSeoLocationService.js";
 
 test("parses AI overview item with markdown text, citations and reported cost", () => {
     const parsed = parseAiOverviewResponse({
@@ -99,6 +100,12 @@ test("configuredProviders identifies DataForSEO when login and password are set"
 
     const available = configuredProviders();
     assert.ok(available.includes("dataforseo_ai_overview"));
-    assert.ok(available.includes("google_ai_overview"));
+    assert.ok(!available.includes("google_ai_overview"));
     assert.ok(!available.includes("openai"));
+});
+
+test("maps the project's ISO country code to a valid DataForSEO location name", () => {
+    assert.equal(getDataForSeoLocationName("AR"), "Argentina");
+    assert.equal(getDataForSeoLocationName("us"), "United States");
+    assert.equal(getDataForSeoLocationName("BR"), "");
 });

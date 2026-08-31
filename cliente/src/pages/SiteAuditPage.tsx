@@ -10,6 +10,7 @@ import {
     FileText,
     Gauge,
     ShieldAlert,
+    XCircle,
 } from "lucide-react";
 import IssueCard from "../components/IssueCard";
 import { getApiErrorMessage, useAppContext } from "../context/AppContext";
@@ -39,7 +40,7 @@ export default function SiteAuditPage() {
 
     // Polling si la página todavía está en cola o auditando
     useEffect(() => {
-        if (!data || data.audit || data.page?.status === "excluded" || data.page?.status === "failed") {
+        if (!data || data.audit || ["excluded", "failed", "cancelled"].includes(data.page?.status)) {
             return;
         }
         const interval = setInterval(() => {
@@ -70,7 +71,7 @@ export default function SiteAuditPage() {
 
     const { page, audit } = data;
     const scores = (audit?.performanceData?.lighthouse?.scores || {}) as Record<string, number | null>;
-    const isAuditing = !audit && page.status !== "excluded" && page.status !== "failed";
+    const isAuditing = !audit && !["excluded", "failed", "cancelled"].includes(page.status);
 
     return (
         <div className="min-h-screen pt-16 md:pt-24 pb-20 bg-background">
@@ -94,6 +95,8 @@ export default function SiteAuditPage() {
                                     <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-medium inline-flex items-center gap-1">
                                         <CheckCircle2 size={12} /> Completada
                                     </span>
+                                ) : page.status === "cancelled" ? (
+                                    <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium inline-flex items-center gap-1"><XCircle size={12} /> Cancelada</span>
                                 ) : (
                                     <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 font-medium inline-flex items-center gap-1">
                                         <Clock size={12} /> {page.status === "auditing" ? "Auditando..." : "En cola"}
@@ -195,6 +198,8 @@ export default function SiteAuditPage() {
                             )}
                         </section>
                     </div>
+                ) : page.status === "cancelled" ? (
+                    <section className="bg-card border border-border rounded-[var(--radius-lg)] p-8 text-center"><XCircle size={32} className="mx-auto text-muted-foreground mb-3" /><h2 className="font-semibold">Auditoría cancelada</h2><p className="text-sm text-muted-foreground mt-2">La URL no seguirá procesándose. Podés iniciar una auditoría nueva cuando quieras.</p></section>
                 ) : isAuditing ? (
                     <div className="bg-card border border-border p-8 rounded-[var(--radius-lg)] text-center space-y-3">
                         <Loader2 className="animate-spin text-primary mx-auto" size={32} />

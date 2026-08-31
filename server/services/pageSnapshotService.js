@@ -75,73 +75,111 @@ export const normalizePageSnapshot = ({
     pageSize: nonNegativeInteger(rawSnapshot.pageSize),
 });
 
-export const extractPageSnapshot = async ({ page, requestedUrl, response, loadTime }) => {
-    const rawSnapshot = await page.evaluate(() => {
-        const getMeta = (name) => {
-            const tag = document.querySelector(`meta[name="${name}"], meta[property="${name}"]`);
-            return tag?.getAttribute("content") || "";
-        };
+const attribute = (tag, name) => {
+    const expression = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\\x60]+))`, "i");
+    const match = tag.match(expression);
+    return stringValue(match?.[1] ?? match?.[2] ?? match?.[3]);
+};
 
-        const h1Elements = Array.from(document.querySelectorAll("h1"));
-        const links = Array.from(document.querySelectorAll("a[href]"));
-        const currentHost = window.location.hostname;
-        let internal = 0;
-        let external = 0;
+const decodeHtml = (value) => stringValue(value)
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
 
-        for (const link of links) {
-            const rawHref = link.getAttribute("href") || "";
-            try {
-                const href = new URL(rawHref, document.baseURI);
-                if (href.protocol !== "http:" && href.protocol !== "https:") continue;
-                if (href.hostname === currentHost) internal += 1;
-                else external += 1;
-            } catch {
-                // Invalid and non-navigable href values are excluded from SEO link metrics.
-            }
-        }
+const textFromHtml = (value) => decodeHtml(stringValue(value)
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " "));
 
-        const images = Array.from(document.querySelectorAll("img"));
-        const missingAlt = images.filter((image) => !(image.getAttribute("alt") || "").trim()).length;
-        const visibleText = document.body?.innerText || "";
+const matchingTags = (html, tagName) => html.match(new RegExp(`<${tagName}\\b[^>]*>`, "gi")) || [];
 
-        return {
-            metaData: {
-                title: document.title || "",
-                description: getMeta("description"),
-                canonicalUrl: document.querySelector("link[rel='canonical']")?.href || "",
-                robots: getMeta("robots"),
-                ogTitle: getMeta("og:title"),
-                ogDescription: getMeta("og:description"),
-                ogType: getMeta("og:type"),
-                ogImage: getMeta("og:image"),
-                twitterCard: getMeta("twitter:card"),
-                viewport: getMeta("viewport"),
-                charset: document.querySelector("meta[charset]")?.getAttribute("charset") || document.characterSet || "",
-            },
-            headings: {
-                h1: h1Elements.length,
-                h2: document.querySelectorAll("h2").length,
-                h3: document.querySelectorAll("h3").length,
-                h4: document.querySelectorAll("h4").length,
-                h5: document.querySelectorAll("h5").length,
-                h6: document.querySelectorAll("h6").length,
-                h1Texts: h1Elements.map((heading) => heading.textContent?.trim() || "").filter(Boolean),
-            },
-            links: { internal, external, total: internal + external },
-            images: { total: images.length, missingAlt },
-            wordCount: visibleText.split(/\s+/).filter(Boolean).length,
-            pageSize: document.documentElement.outerHTML.length,
-        };
+const tagContents = (html, tagName) => {
+    const expression = new RegExp(`<${tagName}\\b[^>]*>([\\s\\S]*?)<\\/${tagName}>`, "gi");
+    return [...html.matchAll(expression)].map((match) => textFromHtml(match[1])).filter(Boolean);
+};
+
+const metaContent = (metaTags, name) => {
+    const expected = name.toLowerCase();
+    const tag = metaTags.find((item) => {
+        const key = attribute(item, "name") || attribute(item, "property");
+        return key.toLowerCase() === expected;
     });
+    return tag ? attribute(tag, "content") : "";
+};
+
+const absoluteUrl = (value, baseUrl) => {
+    try {
+        return new URL(value, baseUrl).toString();
+    } catch {
+        return "";
+    }
+};
+
+/**
+ * Extracts audit signals from the public HTML returned by the origin. It is
+ * intentionally server-rendered HTML only: JavaScript is never executed.
+ */
+export const extractHtmlSnapshot = ({ html, requestedUrl, finalUrl, httpStatus, contentType, loadTime, xRobotsTag }) => {
+    const source = typeof html === "string" ? html : "";
+    const metaTags = matchingTags(source, "meta");
+    const linkTags = matchingTags(source, "link");
+    const pageUrl = finalUrl || requestedUrl;
+    const h1Texts = tagContents(source, "h1");
+    let internal = 0;
+    let external = 0;
+
+    for (const tag of matchingTags(source, "a")) {
+        const href = absoluteUrl(attribute(tag, "href"), pageUrl);
+        if (!href) continue;
+        const linkUrl = new URL(href);
+        if (linkUrl.protocol !== "http:" && linkUrl.protocol !== "https:") continue;
+        if (linkUrl.hostname === new URL(pageUrl).hostname) internal += 1;
+        else external += 1;
+    }
+
+    const imageTags = matchingTags(source, "img");
+    const canonicalTag = linkTags.find((tag) => attribute(tag, "rel").toLowerCase().split(/\s+/).includes("canonical"));
+    const titleMatch = source.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
 
     const snapshot = normalizePageSnapshot({
         requestedUrl,
-        finalUrl: page.url(),
-        httpStatus: response?.status() || 0,
-        contentType: response?.headers()?.["content-type"] || "",
+        finalUrl,
+        httpStatus,
+        contentType,
         loadTime,
-        rawSnapshot,
+        rawSnapshot: {
+            metaData: {
+                title: titleMatch ? textFromHtml(titleMatch[1]) : "",
+                description: metaContent(metaTags, "description"),
+                canonicalUrl: canonicalTag ? absoluteUrl(attribute(canonicalTag, "href"), pageUrl) : "",
+                robots: metaContent(metaTags, "robots"),
+                ogTitle: metaContent(metaTags, "og:title"),
+                ogDescription: metaContent(metaTags, "og:description"),
+                ogType: metaContent(metaTags, "og:type"),
+                ogImage: metaContent(metaTags, "og:image"),
+                twitterCard: metaContent(metaTags, "twitter:card"),
+                viewport: metaContent(metaTags, "viewport"),
+                charset: attribute(metaTags.find((tag) => attribute(tag, "charset")) || "", "charset"),
+            },
+            headings: {
+                h1: h1Texts.length,
+                h2: tagContents(source, "h2").length,
+                h3: tagContents(source, "h3").length,
+                h4: tagContents(source, "h4").length,
+                h5: tagContents(source, "h5").length,
+                h6: tagContents(source, "h6").length,
+                h1Texts,
+            },
+            links: { internal, external, total: internal + external },
+            images: { total: imageTags.length, missingAlt: imageTags.filter((tag) => !attribute(tag, "alt")).length },
+            wordCount: textFromHtml(source).split(/\s+/).filter(Boolean).length,
+            pageSize: Buffer.byteLength(source, "utf8"),
+        },
     });
-    snapshot.metaData.xRobotsTag = response?.headers()?.["x-robots-tag"] || "";
+    snapshot.metaData.xRobotsTag = stringValue(xRobotsTag);
     return snapshot;
 };

@@ -10,6 +10,7 @@ import { getSiteAuditPageLimit } from "./siteAuditService.js";
 export const runSiteDiscoveryJob = async ({ job, updateProgress }) => {
     const run = await SiteAuditRun.findOne({ _id: job.siteAuditRunId, userId: job.userId, projectId: job.projectId });
     if (!run) throw new Error("Site audit run not found");
+    if (run.status === "cancelled") return;
 
     run.status = "discovering";
     run.startedAt = run.startedAt || new Date();
@@ -59,6 +60,8 @@ export const runSiteDiscoveryJob = async ({ job, updateProgress }) => {
         await CrawlPage.updateOne({ _id: page._id }, { $set: { pageAuditJobId: child._id } });
         return child;
     }));
+    const currentRun = await SiteAuditRun.findById(run._id).select("status");
+    if (currentRun?.status === "cancelled") return;
     run.status = childJobs.length ? "running" : "completed";
     run.pagesDiscovered = discovery.discovered;
     run.pagesSelected = childJobs.length;

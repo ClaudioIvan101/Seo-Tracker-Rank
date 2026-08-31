@@ -6,7 +6,7 @@ const crawlPageSchema = new mongoose.Schema({
     projectId: { type: mongoose.Schema.Types.ObjectId, ref: "Project", required: true, index: true },
     url: { type: String, required: true },
     source: { type: String, enum: ["homepage", "robots", "sitemap", "internal_link"], required: true },
-    status: { type: String, enum: ["queued", "auditing", "completed", "failed", "excluded"], default: "queued" },
+    status: { type: String, enum: ["queued", "auditing", "completed", "failed", "excluded", "cancelled"], default: "queued" },
     exclusionReason: { type: String, default: "" },
     canonicalUrl: { type: String, default: "" },
     httpStatus: { type: Number, default: 0 },

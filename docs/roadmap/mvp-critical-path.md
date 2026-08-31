@@ -54,7 +54,7 @@ Una API modular, errores accionables y ningún módulo visible que prometa datos
 - La conexión a MongoDB comparte una única promesa, falla en un máximo de cinco segundos y devuelve `503 DATABASE_UNAVAILABLE` en vez de dejar operaciones de Mongoose en buffering.
 - `GET /health` expone únicamente el estado de API y MongoDB, sin secretos. Los errores transversales usan `{ success, message, error: { code }, requestId }`.
 - CORS se controla exclusivamente mediante `CORS_ORIGINS`, una lista separada por comas. Vercel ya no añade cabeceras wildcard que contradigan esa política.
-- La UI ya no promete Gemini, Browserbase, rankings diarios, cupos diarios, API, emails ni exportaciones que todavía no existen. También explica que una auditoría debe pertenecer al dominio del proyecto.
+- La UI ya no promete automatizaciones, rankings diarios, cupos diarios, API, emails ni exportaciones que todavía no existen. También explica que una auditoría debe pertenecer al dominio del proyecto.
 - El cliente toma la URL del backend únicamente desde `VITE_BACKEND_URL` en producción. En local, por defecto usa `http://localhost:5000`.
 
 ### Variables operativas del Bloque 3
@@ -148,7 +148,7 @@ El usuario puede analizar su dominio y ver qué páginas concretas tienen cada p
 - `SiteAuditRun` representa una auditoría de sitio y mantiene un bloqueo único por proyecto hasta que todas sus páginas terminen. `CrawlPage` conserva el origen, estado, indexabilidad, HTTP y resultado de cada URL; los trabajos hijos son `Job` normales de tipo `page_audit`.
 - El descubrimiento solo toma URLs del mismo origen y combina homepage, directivas de `robots.txt`, sitemap XML y enlaces internos. Respeta la regla más específica de `robots.txt`, deduplica las URLs y registra las excluidas con su motivo. No intenta ser un crawler enterprise ni recorre otros dominios.
 - Los límites se aplican en backend: Free audita hasta 25 URLs y Pro hasta 100. Al crear otra auditoría activa para el mismo proyecto devuelve un conflicto en vez de duplicar consumo.
-- Cada página se analiza con las reglas deterministas existentes y además guarda respuesta HTTP, URL final, canonical, `meta robots`/`X-Robots-Tag`, indexabilidad y métricas de rendimiento. Las métricas de PageSpeed se guardan separadas de la carga observada por Browserbase, con su fuente y fecha.
+- Cada página se analiza con las reglas deterministas existentes y además guarda respuesta HTTP, URL final, canonical, `meta robots`/`X-Robots-Tag`, indexabilidad y métricas de rendimiento. La auditoría lee el HTML público que responde el servidor; las métricas de PageSpeed se guardan por separado con su fuente y fecha.
 - El endpoint de PageSpeed es opcional y falla de forma degradada: si no hay credencial o el proveedor falla, la auditoría SEO continúa y el resultado informa que esas métricas no están disponibles. Nunca se expone la clave al cliente.
 - El cliente incorpora `/seo`, `/seo/:runId` y `/seo/:runId/pages/:pageId`: inicio y progreso de auditoría, lista de URLs, incidencias agrupadas con páginas afectadas y detalle con evidencia y métricas disponibles.
 
@@ -171,13 +171,12 @@ Backend (`server` en Vercel):
 
 ```text
 # Requerida para obtener snapshots de páginas.
-BROWSERBASE_API_KEY=<clave privada de Browserbase>
 
 # Opcional; habilita Lighthouse/CrUX de PageSpeed Insights.
 PAGESPEED_API_KEY=<clave privada de Google>
 ```
 
-`BROWSERBASE_API_KEY` y `PAGESPEED_API_KEY` se cargan solamente en el backend. El endpoint de PageSpeed usa la API oficial con estrategia móvil; CrUX puede no existir para URLs con poco tráfico. [API oficial de PageSpeed Insights](https://developers.google.com/speed/docs/insights/rest), [referencia de `runPagespeed`](https://developers.google.com/speed/docs/insights/rest/v5/pagespeedapi/runpagespeed). El descubrimiento sigue las convenciones publicadas para `robots.txt` y sitemaps. [Guía oficial de robots](https://developers.google.com/search/docs/crawling-indexing/robots/intro), [guía oficial de sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=en).
+`PAGESPEED_API_KEY` se carga solamente en el backend. La auditoría de HTML no ejecuta JavaScript, por lo que las aplicaciones que renderizan todo el contenido en el cliente pueden mostrar métricas parciales. El endpoint de PageSpeed usa la API oficial con estrategia móvil; CrUX puede no existir para URLs con poco tráfico. [API oficial de PageSpeed Insights](https://developers.google.com/speed/docs/insights/rest), [referencia de `runPagespeed`](https://developers.google.com/speed/docs/insights/rest/v5/pagespeedapi/runpagespeed). El descubrimiento sigue las convenciones publicadas para `robots.txt` y sitemaps. [Guía oficial de robots](https://developers.google.com/search/docs/crawling-indexing/robots/intro), [guía oficial de sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=en).
 
 ## Bloque 6 — Datos de Google: Rank Tracker y Search Console
 
@@ -204,7 +203,7 @@ Un usuario ve sus rankings por país/idioma y los contrasta con métricas reales
 
 ### Implementación aplicada — 28 de agosto de 2026
 
-- El scraper anterior de Google continúa deshabilitado. Los módulos nuevos `rankings` y `google-search-console` no dependen de Playwright, HTML de Google ni tareas en memoria.
+- El scraper anterior de Google continúa deshabilitado. Los módulos nuevos `rankings` y `google-search-console` no dependen de scraping de resultados de Google ni tareas en memoria.
 - `Keyword` conserva la configuración del usuario y `RankingSnapshot` conserva mediciones inmutables. Cada consulta `rank_check` usa DataForSEO Google Organic Live Advanced, la ubicación, idioma y dispositivo del proyecto, y busca el dominio exacto entre los primeros 20 resultados. Una ausencia significa solamente “no encontrado en el top 20 consultado”.
 - Los límites se aplican en backend: 10 keywords activas Free y 30 Pro. Las consultas manuales usan idempotencia de 30 minutos y guardan proveedor, costo reportado, fecha y configuración de búsqueda.
 - Search Console usa OAuth 2.0 de solo lectura. El flujo genera un estado de un uso con vencimiento, intercambia el código en backend y cifra el refresh token con AES-256-GCM. El frontend nunca recibe el token, secreto OAuth ni credenciales DataForSEO.
@@ -377,6 +376,13 @@ Un usuario nuevo entiende qué conectar, qué se está procesando, qué dato tie
 ### Resultado verificable
 
 Una beta que puede cobrar, limitar consumo, recuperarse de errores de proveedor y permitir investigar un problema sin adivinar.
+
+### Implementación aplicada — preparación de lanzamiento
+
+- `GET /api/integrations/status` requiere sesión y expone únicamente booleanos de disponibilidad de las integraciones; no serializa secretos ni URIs.
+- El dashboard muestra el estado de DataForSEO, OAuth de Search Console, proveedores de IA/cifrado y PageSpeed, con enlaces a cada flujo.
+- El motor de oportunidades ya no crea recomendaciones genéricas al abrir una pantalla. La evaluación es explícita y solo persiste oportunidades que tengan evidencia de auditoría, rankings, Search Console o visibilidad IA.
+- La lista operativa de configuración y prueba de producción está en `docs/operations/mvp-launch-checklist.md`.
 
 ## Lo que queda explícitamente fuera del MVP
 

@@ -34,12 +34,12 @@ Los puntos excluidos pertenecen a los bloques posteriores. No se crearán modelo
 | Archivo o módulo | Responsabilidad en este bloque | No debe hacer |
 | --- | --- | --- |
 | `server/services/scraperService.js` | Abrir la sesión del navegador, navegar y devolver la respuesta y DOM necesarios para el análisis. | Persistir datos, calcular reglas SEO o responder HTTP. |
-| `server/services/pageSnapshotService.js` | Transformar los datos de navegación y DOM en el snapshot normalizado de una página. | Abrir sesiones, usar Mongoose o asignar puntajes. |
+| `server/services/pageSnapshotService.js` | Transformar la respuesta HTTP y su HTML público en el snapshot normalizado de una página. | Abrir sesiones de navegador, usar Mongoose o asignar puntajes. |
 | `server/services/analysisRunService.js` | Orquestar la ejecución ya creada: pedir el snapshot y guardarlo en el análisis. | Definir selectores DOM, reglas o severidades. |
 | `server/models/Analysis.js` | Persistir el snapshot con nombres estables y sin campos duplicados. | Contener lógica de auditoría. |
 | `server/controllers/analysisController.js` | Mantener la validación de usuario/proyecto y la creación de la ejecución. | Extraer datos de la página. |
 | `cliente/src/pages/Report.tsx` | Mostrar los datos existentes del snapshot mediante la UI ya disponible. | Recalcular valores técnicos desde el navegador del cliente. |
-| `server/test/pageSnapshotService.test.js` | Probar la normalización con fixtures, sin Browserbase ni llamadas externas. | Convertirse en una prueba end-to-end frágil. |
+| `server/test/pageSnapshotService.test.js` | Probar la normalización con fixtures, sin navegador ni llamadas externas. | Convertirse en una prueba end-to-end frágil. |
 
 ## Reutilización
 
@@ -49,7 +49,7 @@ Se conservan sin duplicar:
 - La creación, autorización y consulta por proyecto en `analysisController.js`.
 - El modelo `Analysis` como registro agregado de una auditoría de una sola página. No se crea `PageAudit` todavía: recién será necesario al auditar varias URLs.
 - La pantalla `Report.tsx` y sus componentes actuales. Solo se adapta a los nombres normalizados de datos si hace falta.
-- La infraestructura Browserbase/Playwright existente para cargar páginas renderizadas.
+- Una solicitud HTTP del backend para leer el HTML público de la página.
 
 ## Contrato de datos
 
@@ -87,7 +87,7 @@ Analysis ya creada (queued)
 
 ## Implementación propuesta
 
-1. Separar de `scraperService.js` la extracción y normalización de datos de SEO en `pageSnapshotService.js`; el scraper conserva navegación y recursos del navegador.
+1. Separar de `scraperService.js` la extracción y normalización de datos de SEO en `pageSnapshotService.js`; el scraper solo obtiene la respuesta HTTP.
 2. Incorporar al modelo los campos `finalUrl`, `httpStatus` y `contentType`, y normalizar el esquema de enlaces a `total`, `internal` y `external`.
 3. Actualizar `analysisRunService.js` para persistir exclusivamente el snapshot técnico obtenido, sin invocar Gemini ni fabricar un score.
 4. Ajustar el reporte solo donde sea necesario para mostrar estados de dato ausente y el total de enlaces normalizado.
@@ -111,7 +111,7 @@ El dato obtenido representa el DOM renderizado por el navegador. Comparar HTML i
 
 Implementado el 27 de agosto de 2026.
 
-- `pageSnapshotService.js` contiene la normalización pura y la extracción desde el DOM renderizado.
+- `pageSnapshotService.js` contiene la normalización pura y la extracción desde HTML público sin ejecutar JavaScript.
 - `scraperService.js` conserva únicamente la sesión, navegación y cierre del navegador.
 - La ejecución persiste el snapshot sin llamar a Gemini.
 - Las ejecuciones nuevas quedan con `scoringStatus: "pending"`; la interfaz muestra datos técnicos y no presenta un score ficticio.

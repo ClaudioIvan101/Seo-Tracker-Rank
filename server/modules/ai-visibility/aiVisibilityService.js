@@ -72,8 +72,9 @@ export const assertCanActivatePrompt = async ({ userId, projectId, excludingProm
 };
 
 const executionUsageSince = async ({ projectId, since }) => {
-    const rows = await AiVisibilityRun.aggregate([{ $match: { projectId: new mongoose.Types.ObjectId(projectId), createdAt: { $gte: since } } }, { $group: { _id: null, total: { $sum: "$plannedExecutions" } } }]);
-    return rows[0]?.total || 0;
+    // Failed setup or provider calls must not consume a user's usable monthly
+    // allowance. There cannot be concurrent active runs for a project.
+    return AiProviderResult.countDocuments({ projectId, status: "completed", capturedAt: { $gte: since } });
 };
 
 export const createAiVisibilityRun = async ({ userId, projectId, providers: requestedProviders, now = new Date() }) => {
@@ -90,7 +91,7 @@ export const createAiVisibilityRun = async ({ userId, projectId, providers: requ
     const plannedExecutions = prompts.length * providers.length;
     const maxExecutions = limits.maxProviderExecutionsPerMonth[user?.plan] || limits.maxProviderExecutionsPerMonth.free;
     const used = await executionUsageSince({ projectId: project._id, since: new Date(now.getTime() - 30 * 24 * 60 * 60_000) });
-    if (used + plannedExecutions > maxExecutions) throw new AiVisibilityRequestError(403, "AI_BUDGET_EXCEEDED", `Esta ejecución excede el límite mensual de ${maxExecutions} consultas de IA.`, { used, plannedExecutions, maxExecutions });
+    if (used + plannedExecutions > maxExecutions) throw new AiVisibilityRequestError(403, "AI_BUDGET_EXCEEDED", `Tu plan permite ${maxExecutions} consultas de IA por mes; ya se usaron ${used} y esta ejecución necesita ${plannedExecutions}.`, { used, plannedExecutions, maxExecutions });
     const activeRun = await AiVisibilityRun.findOne({ projectId: project._id, activeProjectSlot: "active" }).select("_id");
     if (activeRun) throw new AiVisibilityRequestError(409, "AI_RUN_ACTIVE", "Ya hay una ejecución de visibilidad IA en curso.", { runId: activeRun._id });
     const idempotencyKey = createIdempotencyKey({ projectId: project._id, type: "ai_visibility_run", url: `${prompts.map((prompt) => prompt._id).join(",")}:${providers.join(",")}`, now, windowMs: limits.idempotencyWindowMs });
@@ -125,14 +126,65 @@ export const refreshAiVisibilityRun = async (runId) => {
     ]);
     const run = await AiVisibilityRun.findById(runId);
     if (!run) return null;
+    if (run.status === "cancelled") return run;
     run.completedExecutions = completed;
     run.failedExecutions = failed;
     if (completed + failed === run.plannedExecutions && queued + running === 0) {
         run.status = completed === 0 ? "failed" : failed ? "partial" : "completed";
         run.completedAt = new Date();
         run.activeProjectSlot = undefined;
+        if (completed === 0 && !run.safeError) run.safeError = "No se pudo obtener una respuesta de los proveedores configurados.";
     }
     await run.save();
+    return run;
+};
+
+export const cancelAiVisibilityRun = async ({ userId, runId }) => {
+    if (!mongoose.isValidObjectId(runId)) throw new AiVisibilityRequestError(404, "AI_RUN_NOT_FOUND", "Ejecución de visibilidad IA no encontrada.");
+    const run = await AiVisibilityRun.findOne({ _id: runId, userId });
+    if (!run) throw new AiVisibilityRequestError(404, "AI_RUN_NOT_FOUND", "Ejecución de visibilidad IA no encontrada.");
+    if (!["queued", "running"].includes(run.status)) throw new AiVisibilityRequestError(409, "AI_RUN_NOT_CANCELLABLE", "Esta ejecución ya terminó y no se puede cancelar.");
+
+    const now = new Date();
+    await Promise.all([
+        Job.updateMany(
+            { "payload.aiVisibilityRunId": run._id, status: { $in: ["queued", "running"] } },
+            { $set: { status: "cancelled", stage: "cancelled", completedAt: now, safeError: "Ejecución cancelada por el usuario.", "progress.message": "Cancelada" }, $unset: { lockedAt: "", leaseExpiresAt: "", activeProjectSlot: "" } },
+        ),
+        AiProviderResult.updateMany(
+            { runId: run._id, status: { $in: ["queued", "running"] } },
+            { $set: { status: "cancelled", safeError: "Ejecución cancelada por el usuario." } },
+        ),
+    ]);
+    run.status = "cancelled";
+    run.safeError = "Ejecución cancelada por el usuario.";
+    run.completedAt = now;
+    run.activeProjectSlot = undefined;
+    await run.save();
+    return run;
+};
+
+// A process restart can leave provider results as queued/running even though
+// their retry budget was exhausted. Reconcile that durable job state when the
+// user opens the run, then let the normal lifecycle close the parent run.
+export const reconcileAiVisibilityRun = async (runId) => {
+    const run = await AiVisibilityRun.findById(runId);
+    if (!run || !["queued", "running"].includes(run.status)) return run;
+    const pendingResults = await AiProviderResult.find({ runId, status: { $in: ["queued", "running"] } }).select("_id jobId").lean();
+    if (!pendingResults.length) return refreshAiVisibilityRun(runId);
+    const jobIds = pendingResults.map((result) => result.jobId).filter(Boolean);
+    if (jobIds.length) {
+        const failedJobs = await Job.find({ _id: { $in: jobIds }, status: "failed" }).select("_id safeError").lean();
+        const errorsByJobId = new Map(failedJobs.map((job) => [job._id.toString(), job.safeError || "La consulta agotó sus intentos."]));
+        const staleResultIds = pendingResults.filter((result) => errorsByJobId.has(result.jobId?.toString())).map((result) => result._id);
+        if (staleResultIds.length) {
+            await AiProviderResult.updateMany(
+                { _id: { $in: staleResultIds }, status: { $in: ["queued", "running"] } },
+                { $set: { status: "failed", safeError: "No pudimos obtener una respuesta de este proveedor." } },
+            );
+            return refreshAiVisibilityRun(runId);
+        }
+    }
     return run;
 };
 

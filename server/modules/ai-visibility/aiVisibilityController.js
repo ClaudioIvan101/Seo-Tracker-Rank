@@ -10,7 +10,7 @@ import { sendApiError, sendApiSuccess } from "../../utils/apiResponse.js";
 import { dispatchNextJob } from "../jobs/jobRunner.js";
 import { toJobResponse } from "../jobs/jobService.js";
 import { buildPromptTemplates } from "./promptTemplateService.js";
-import { assertCanActivatePrompt, createAiVisibilityRun, getOrCreateProfile, getOwnedProject, AiVisibilityRequestError, updateProfile, validatePromptInput } from "./aiVisibilityService.js";
+import { assertCanActivatePrompt, cancelAiVisibilityRun, createAiVisibilityRun, getOrCreateProfile, getOwnedProject, AiVisibilityRequestError, reconcileAiVisibilityRun, updateProfile, validatePromptInput } from "./aiVisibilityService.js";
 
 const getUserId = (req) => req.user?.id || req.user?._id || req.user;
 const errorResponse = (req, res, error) => sendApiError(req, res, { status: error.statusCode || 500, code: error.code || "AI_VISIBILITY_FAILED", message: error.statusCode ? error.message : "No pudimos procesar la visibilidad IA.", details: error.details });
@@ -98,6 +98,13 @@ export const createRun = async (req, res) => {
     } catch (error) { return errorResponse(req, res, error); }
 };
 
+export const cancelRun = async (req, res) => {
+    try {
+        const run = await cancelAiVisibilityRun({ userId: getUserId(req), runId: req.params.runId });
+        return sendApiSuccess(req, res, { run: runResponse(run) });
+    } catch (error) { return errorResponse(req, res, error); }
+};
+
 export const listRuns = async (req, res) => {
     try {
         const project = await getOwnedProject({ userId: getUserId(req), projectId: req.query.projectId });
@@ -108,8 +115,9 @@ export const listRuns = async (req, res) => {
 
 export const getRun = async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.runId)) return sendApiError(req, res, { status: 404, code: "AI_RUN_NOT_FOUND", message: "Ejecución no encontrada." });
-    const run = await AiVisibilityRun.findOne({ _id: req.params.runId, userId: getUserId(req) });
+    let run = await AiVisibilityRun.findOne({ _id: req.params.runId, userId: getUserId(req) });
     if (!run) return sendApiError(req, res, { status: 404, code: "AI_RUN_NOT_FOUND", message: "Ejecución no encontrada." });
+    run = await reconcileAiVisibilityRun(run._id);
     const results = await AiProviderResult.find({ runId: run._id, userId: getUserId(req) }).select("+encryptedResponse").populate("promptId", "text").sort({ createdAt: 1 }).lean();
     const resultIds = results.map((result) => result._id);
     const [citations, mentions] = await Promise.all([AiCitation.find({ providerResultId: { $in: resultIds } }).lean(), AiMention.find({ providerResultId: { $in: resultIds } }).lean()]);

@@ -11,7 +11,6 @@ import AiProviderResult from "../../models/AiProviderResult.js";
 import AiMention from "../../models/AiMention.js";
 import Opportunity from "../../models/Opportunity.js";
 import { sendApiError, sendApiSuccess } from "../../utils/apiResponse.js";
-import { evaluateOpportunitiesForProject } from "../opportunities/opportunityEvaluationService.js";
 
 const getUserId = (req) => req.user?.id || req.user?._id || req.user;
 
@@ -102,14 +101,7 @@ export const getProjectOverview = async (req, res) => {
         }
 
         // 4. Resumen de Oportunidades & Top 3
-        let opportunities = await Opportunity.find({ projectId, userId, status: "open" }).sort({ score: -1 });
-        if (opportunities.length === 0) {
-            try {
-                opportunities = await evaluateOpportunitiesForProject({ userId, projectId });
-            } catch (evalErr) {
-                console.error("[Overview] Opportunity evaluation fallback error:", evalErr.message);
-            }
-        }
+        const opportunities = await Opportunity.find({ projectId, userId, status: "open" }).sort({ score: -1 });
 
         const criticalCount = opportunities.filter((o) => o.priority === "critical").length;
         const highCount = opportunities.filter((o) => o.priority === "high").length;

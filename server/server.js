@@ -20,6 +20,7 @@ import aiVisibilityRouter from "./modules/ai-visibility/aiVisibilityRoutes.js";
 import opportunityRouter from "./modules/opportunities/opportunityRoutes.js";
 import competitorRouter from "./modules/competitors/competitorRoutes.js";
 import overviewRouter from "./modules/overview/overviewRoutes.js";
+import integrationRouter from "./modules/integrations/integrationRoutes.js";
 import { sendApiError } from "./utils/apiResponse.js";
 
 
@@ -85,6 +86,7 @@ app.use('/api/ai-visibility', aiVisibilityRouter);
 app.use('/api/opportunities', opportunityRouter);
 app.use('/api/competitors', competitorRouter);
 app.use('/api/overview', overviewRouter);
+app.use('/api/integrations', integrationRouter);
 
 app.use((req, res) => sendApiError(req, res, {
 

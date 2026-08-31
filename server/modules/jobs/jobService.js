@@ -2,6 +2,15 @@ import crypto from "node:crypto";
 
 export const ACTIVE_JOB_STATUSES = ["queued", "running"];
 
+// Site crawls, ranking checks and AI jobs may run alongside a one-page audit.
+// Only another standalone page audit occupies this lane.
+export const activeStandalonePageAuditQuery = (projectId) => ({
+    projectId,
+    type: "page_audit",
+    status: { $in: ACTIVE_JOB_STATUSES },
+    activeProjectSlot: "active",
+});
+
 export const canonicalizeAuditUrl = (value) => {
     const url = new URL(value.startsWith("http") ? value : `https://${value}`);
     if (!/^https?:$/.test(url.protocol)) throw new Error("URL protocol is not supported");

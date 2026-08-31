@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AlertCircle, Globe2, Loader2, Play, RefreshCw } from "lucide-react";
+import { AlertCircle, FileSearch, Globe2, Loader2, Play, RefreshCw, XCircle } from "lucide-react";
 import { getApiErrorMessage, useAppContext } from "../context/AppContext";
 import SeoTabs from "../components/seo/SeoTabs";
 
 type Run = {
     id: string;
-    status: "queued" | "discovering" | "running" | "completed" | "failed";
+    status: "queued" | "discovering" | "running" | "completed" | "failed" | "cancelled";
     rootUrl: string;
     error: string | null;
     pages: { discovered: number; selected: number; audited: number; failed: number; excluded: number };
@@ -37,6 +37,8 @@ export default function SiteAudit() {
     const [issues, setIssues] = useState<Issue[]>([]);
     const [loading, setLoading] = useState(true);
     const [starting, setStarting] = useState(false);
+    const [cancelling, setCancelling] = useState(false);
+    const [reauditing, setReauditing] = useState(false);
     const [error, setError] = useState("");
 
     const loadRun = async () => {
@@ -93,6 +95,36 @@ export default function SiteAudit() {
         }
     };
 
+    const cancelAudit = async () => {
+        if (!run || !isActive(run.status)) return;
+        setCancelling(true);
+        setError("");
+        try {
+            const response = await api.post(`/api/site-audits/${run.id}/cancel`);
+            setRun(response.data.run);
+            await loadRun();
+        } catch (cancelError) {
+            setError(getApiErrorMessage(cancelError, "No pudimos cancelar la auditoría de sitio."));
+        } finally {
+            setCancelling(false);
+        }
+    };
+
+    const reauditarPaginaPrincipal = async () => {
+        const projectId = localStorage.getItem("activeProjectId");
+        if (!projectId || !run?.rootUrl) return;
+        setReauditing(true);
+        setError("");
+        try {
+            const response = await api.post("/api/jobs/page-audits", { projectId, url: run.rootUrl });
+            navigate(`/report/${response.data.job.id}`);
+        } catch (reauditError) {
+            setError(getApiErrorMessage(reauditError, "No pudimos iniciar la reauditoría de la página principal."));
+        } finally {
+            setReauditing(false);
+        }
+    };
+
     if (loading) return <div className="min-h-screen pt-24 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>;
 
     return (
@@ -104,9 +136,13 @@ export default function SiteAudit() {
                         <h1 className="font-display text-2xl sm:text-3xl font-semibold text-foreground">Auditoría <span className="gradient-text">SEO del sitio</span></h1>
                         <p className="text-muted-foreground text-[15px] mt-1">Descubrimiento, indexabilidad e incidencias con evidencia por página.</p>
                     </div>
-                    <button onClick={startAudit} disabled={starting || isActive(run?.status)} className="bg-primary px-5 py-2.5 rounded-[var(--radius-sm)] text-white text-sm font-medium disabled:opacity-60 flex items-center gap-2 self-start">
-                        {starting ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} {isActive(run?.status) ? "Auditoría en curso" : "Auditar sitio"}
-                    </button>
+                    <div className="flex gap-2 self-start">
+                        {run && <button onClick={reauditarPaginaPrincipal} disabled={reauditing} className="border border-border bg-card px-4 py-2.5 rounded-[var(--radius-sm)] text-foreground text-sm font-medium disabled:opacity-60 flex items-center gap-2 hover:bg-muted transition-colors">{reauditing ? <Loader2 size={16} className="animate-spin" /> : <FileSearch size={16} />} Reauditar página principal</button>}
+                        {isActive(run?.status) && <button onClick={cancelAudit} disabled={cancelling} className="border border-rose-500/50 text-rose-400 px-4 py-2.5 rounded-[var(--radius-sm)] text-sm font-medium disabled:opacity-60 flex items-center gap-2">{cancelling ? <Loader2 size={16} className="animate-spin" /> : <XCircle size={16} />} Cancelar</button>}
+                        <button onClick={startAudit} disabled={starting || isActive(run?.status)} className="bg-primary px-5 py-2.5 rounded-[var(--radius-sm)] text-white text-sm font-medium disabled:opacity-60 flex items-center gap-2">
+                            {starting ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} {isActive(run?.status) ? "Auditoría en curso" : "Auditar sitio"}
+                        </button>
+                    </div>
                 </div>
 
                 {error && <div className="mb-6 px-4 py-3 severity-critical flex items-center gap-2 rounded-[var(--radius-md)]"><AlertCircle size={18} />{error}</div>}
@@ -116,7 +152,7 @@ export default function SiteAudit() {
                 ) : (
                     <>
                         <div className="glass p-5 mb-6 flex flex-col sm:flex-row gap-4 justify-between">
-                            <div><p className="text-xs uppercase tracking-wide text-muted-foreground">{run.status === "completed" ? "Última auditoría" : "Estado actual"}</p><p className="font-medium text-foreground mt-1">{run.rootUrl}</p><p className="text-sm text-primary mt-1 capitalize">{run.status === "discovering" ? "Descubriendo páginas" : run.status === "running" ? "Auditando páginas" : run.status === "queued" ? "En cola" : run.status === "completed" ? "Completada" : "Fallida"}</p></div>
+                            <div><p className="text-xs uppercase tracking-wide text-muted-foreground">{run.status === "completed" ? "Última auditoría" : "Estado actual"}</p><p className="font-medium text-foreground mt-1">{run.rootUrl}</p><p className="text-sm text-primary mt-1 capitalize">{run.status === "discovering" ? "Descubriendo páginas" : run.status === "running" ? "Auditando páginas" : run.status === "queued" ? "En cola" : run.status === "completed" ? "Completada" : run.status === "cancelled" ? "Cancelada" : "Fallida"}</p></div>
                             {isActive(run.status) && <div className="flex items-center gap-2 text-sm text-muted-foreground"><RefreshCw size={16} className="animate-spin" />Actualización automática</div>}
                         </div>
 

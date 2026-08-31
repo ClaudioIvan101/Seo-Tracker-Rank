@@ -13,6 +13,12 @@ import {
 import OnboardingChecklist from "../components/dashboard/OnboardingChecklist";
 import { getApiErrorMessage, useAppContext } from "../context/AppContext";
 
+type IntegrationStatus = {
+    rankings: { configured: boolean; provider: string };
+    googleSearchConsole: { configured: boolean };
+    aiVisibility: { responseStorageConfigured: boolean; providers: Record<string, boolean> };
+    siteAudit: { pageSpeedConfigured: boolean };
+};
 
 export default function Dashboard() {
     const { api } = useAppContext();
@@ -24,6 +30,7 @@ export default function Dashboard() {
     const [loadError, setLoadError] = useState("");
     const [projects, setProjects] = useState<any[]>([]);
     const [activeProjectId, setActiveProjectId] = useState<string>("");
+    const [integrations, setIntegrations] = useState<IntegrationStatus | null>(null);
 
     const loadOverview = async (projId: string) => {
         try {
@@ -36,6 +43,15 @@ export default function Dashboard() {
             setLoadError(getApiErrorMessage(error, "No pudimos cargar la visión general del proyecto."));
         } finally {
             setLoading(false);
+        }
+    };
+
+    const loadIntegrationStatus = async () => {
+        try {
+            const res = await api.get("/api/integrations/status");
+            setIntegrations(res.data.integrations || null);
+        } catch (error) {
+            console.warn("[Dashboard] Integration status unavailable:", error);
         }
     };
 
@@ -54,7 +70,7 @@ export default function Dashboard() {
             setActiveProjectId(pId);
             localStorage.setItem("activeProjectId", pId);
 
-            await loadOverview(pId);
+            await Promise.all([loadOverview(pId), loadIntegrationStatus()]);
         } catch (error) {
             console.error("[Dashboard] Project load error:", error);
             setLoadError(getApiErrorMessage(error, "No pudimos cargar tus proyectos."));
@@ -70,7 +86,7 @@ export default function Dashboard() {
         setActiveProjectId(newId);
         localStorage.setItem("activeProjectId", newId);
         setLoading(true);
-        await loadOverview(newId);
+        await Promise.all([loadOverview(newId), loadIntegrationStatus()]);
     };
 
     const handleQuickAnalyze = (e: React.FormEvent) => {
@@ -94,6 +110,12 @@ export default function Dashboard() {
     const opps = overview?.opportunities;
     const onboarding = overview?.onboarding;
     const project = overview?.project;
+    const integrationItems = integrations ? [
+        { label: "Rankings", ready: integrations.rankings.configured, detail: integrations.rankings.configured ? "DataForSEO conectado" : "Configurá DataForSEO", to: "/seo/rankings" },
+        { label: "Search Console", ready: integrations.googleSearchConsole.configured, detail: integrations.googleSearchConsole.configured ? "OAuth listo para conectar" : "Falta OAuth de Google", to: "/seo/google" },
+        { label: "Visibilidad IA", ready: integrations.aiVisibility.responseStorageConfigured && Object.values(integrations.aiVisibility.providers).some(Boolean), detail: integrations.aiVisibility.responseStorageConfigured && Object.values(integrations.aiVisibility.providers).some(Boolean) ? "Proveedor disponible" : "Falta un proveedor o cifrado", to: "/ai-visibility" },
+        { label: "Rendimiento", ready: integrations.siteAudit.pageSpeedConfigured, detail: integrations.siteAudit.pageSpeedConfigured ? "PageSpeed disponible" : "Opcional: PageSpeed no configurado", to: "/seo" },
+    ] : [];
 
     return (
         <div className="min-h-screen pt-16 md:pt-24 pb-20 bg-background">
@@ -107,7 +129,7 @@ export default function Dashboard() {
                             </h1>
                         </div>
                         <p className="text-sm text-muted-foreground">
-                            Visión ejecutiva de salud técnica, rankings orgánicos, visibilidad en IA y oportunidades con Gemini.
+                            Salud técnica, rankings orgánicos, visibilidad en IA y oportunidades priorizadas por evidencia.
                         </p>
                     </div>
 
@@ -139,6 +161,28 @@ export default function Dashboard() {
                 {/* Onboarding Checklist */}
                 {onboarding && (
                     <OnboardingChecklist onboarding={onboarding} projectName={project?.domain || ""} />
+                )}
+
+                {integrationItems.length > 0 && (
+                    <section className="bg-card border border-border rounded-[var(--radius-lg)] p-4 sm:p-5 mb-8">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+                            <div>
+                                <h2 className="font-semibold text-sm">Conexiones de datos</h2>
+                                <p className="text-xs text-muted-foreground">Solo muestra disponibilidad; nunca expone credenciales.</p>
+                            </div>
+                        </div>
+                        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            {integrationItems.map((item) => (
+                                <Link key={item.label} to={item.to} className="border border-border rounded-[var(--radius-sm)] p-3 hover:border-primary/40 transition-colors">
+                                    <div className="flex justify-between gap-2 text-xs font-medium">
+                                        <span>{item.label}</span>
+                                        <span className={item.ready ? "text-emerald-500" : "text-amber-500"}>{item.ready ? "Listo" : "Pendiente"}</span>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground mt-1">{item.detail}</p>
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
                 )}
 
                 {/* 4 KPIs Ejecutivos */}
@@ -250,7 +294,7 @@ export default function Dashboard() {
                                     <Flame size={18} className="text-primary" /> Oportunidades de Alto Impacto
                                 </h2>
                                 <p className="text-xs text-muted-foreground">
-                                    Priorizadas según impacto, confianza y esfuerzo con soluciones generables por IA.
+                                    Priorizadas según impacto, confianza, esfuerzo y evidencia disponible.
                                 </p>
                             </div>
                             <Link to="/opportunities" className="text-xs text-primary font-medium hover:underline">
@@ -295,7 +339,7 @@ export default function Dashboard() {
                                             className="px-3.5 py-2 rounded-[var(--radius-sm)] bg-primary text-white text-xs font-medium inline-flex items-center gap-1.5 hover:bg-primary/90 shrink-0 shadow-sm"
                                         >
                                             <Sparkles size={13} />
-                                            {opp.hasSolution ? "Ver Solución IA" : "Resolver con IA"}
+                                            {opp.hasSolution ? "Ver detalle" : "Ver oportunidad"}
                                         </Link>
                                     </div>
                                 ))
@@ -379,7 +423,7 @@ export default function Dashboard() {
                         Auditoría Rápida de URL Individual
                     </h3>
                     <p className="text-xs text-muted-foreground mb-4">
-                        Inspecciona métricas de rendimiento, etiquetas meta y directivas de cualquier página web al instante.
+                        Inspecciona métricas de rendimiento, etiquetas meta y directivas de una URL de este proyecto.
                     </p>
                     <form onSubmit={handleQuickAnalyze} className="flex flex-col sm:flex-row gap-3">
                         <div className="flex-1 flex items-center gap-2 px-3 py-2.5 bg-muted/30 border border-border rounded-[var(--radius-sm)]">

@@ -1,11 +1,16 @@
 import PageAudit from "../../models/PageAudit.js";
 import CrawlPage from "../../models/CrawlPage.js";
+import SiteAuditRun from "../../models/SiteAuditRun.js";
 import { evaluateAuditRules } from "../../services/auditRulesService.js";
 import { getPageSpeedData } from "../../services/pageSpeedService.js";
 import { scrapeUrl } from "../../services/scraperService.js";
 import { refreshSiteAuditRun } from "../site-audits/siteAuditService.js";
 
 export const runPageAuditJob = async ({ job, updateProgress }) => {
+    if (job.siteAuditRunId) {
+        const run = await SiteAuditRun.findById(job.siteAuditRunId).select("status");
+        if (run?.status === "cancelled") return;
+    }
     if (job.siteAuditRunId) {
         await CrawlPage.updateOne(
             { siteAuditRunId: job.siteAuditRunId, pageAuditJobId: job._id },
@@ -36,7 +41,7 @@ export const runPageAuditJob = async ({ job, updateProgress }) => {
                 finalUrl: snapshot.finalUrl,
                 httpStatus: snapshot.httpStatus,
                 contentType: snapshot.contentType,
-                source: "browserbase",
+                source: "http_fetch",
                 capturedAt: new Date(),
                 overallScore: scoring.overallScore,
                 categories: scoring.categories,

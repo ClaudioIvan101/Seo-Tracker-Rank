@@ -20,7 +20,7 @@ const pageAuditSchema = new mongoose.Schema({
     finalUrl: { type: String, default: "" },
     httpStatus: { type: Number, min: 0, default: 0 },
     contentType: { type: String, default: "" },
-    source: { type: String, default: "browserbase" },
+    source: { type: String, default: "http_fetch" },
     capturedAt: { type: Date, default: Date.now },
     overallScore: { type: Number, min: 0, max: 100, default: 0 },
     categories: {
